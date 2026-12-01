@@ -2,6 +2,19 @@ export type ApiErrorBody = {
   error?: { code?: string; message?: string };
 };
 
+/** Absolute API origin in production (e.g. Railway). Empty in local Vite proxy. */
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(
+  /\/$/,
+  "",
+) ?? "";
+
+export function apiUrl(path: string): string {
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -27,7 +40,7 @@ export async function apiFetch<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...init,
     headers,
     credentials: "include",

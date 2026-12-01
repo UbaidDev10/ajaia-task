@@ -97,6 +97,15 @@ The API uses Node’s built-in SQLite (`node:sqlite`) — no native addon — vi
 5. Env: `NODE_ENV=production`, `SESSION_SECRET=…`, `DATABASE_PATH=/data/ajaia.db`, `CLIENT_ORIGIN=<vercel-url>`
 6. Health check: `/api`
 
+## Deploy notes (client on Vercel)
+
+1. Import the GitHub repo → set **Root Directory** to `client`
+2. Framework preset: Vite (default build `npm run build`, output `dist`)
+3. Environment variable (Production):  
+   `VITE_API_BASE=https://server-production-99e6c331.up.railway.app`
+4. Deploy, copy the `*.vercel.app` URL
+5. On Railway, set `CLIENT_ORIGIN` to that exact URL (no trailing slash) and redeploy the API so CORS/cookies allow the SPA
+
 ## Project docs
 
 - [architecture-overview.md](architecture-overview.md) — priorities and technical approach

@@ -1,4 +1,4 @@
-import { ApiError, apiFetch } from "./api";
+import { ApiError, apiFetch, apiUrl } from "./api";
 
 export type DocumentRole = "owner" | "editor" | "viewer";
 
@@ -75,7 +75,7 @@ function filenameFromDisposition(header: string | null, fallback: string) {
 
 /** Downloads the Markdown export for a document the current user can access. */
 export async function downloadDocumentMarkdown(id: string, title: string) {
-  const res = await fetch(`/api/documents/${id}/export.md`, {
+  const res = await fetch(apiUrl(`/api/documents/${id}/export.md`), {
     credentials: "include",
   });
 
