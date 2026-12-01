@@ -43,3 +43,15 @@
   margin: 0 0.2rem;
   background: var(--line);
 }
+
+@media (max-width: 560px) {
+  .editor-toolbar {
+    gap: 0.2rem;
+    padding: 0.45rem;
+  }
+
+  .editor-toolbar button {
+    padding: 0.4rem 0.45rem;
+    font-size: 0.82rem;
+  }
+}

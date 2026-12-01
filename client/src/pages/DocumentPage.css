@@ -2,6 +2,7 @@
   max-width: 52rem;
   margin: 0 auto;
   padding: clamp(1.25rem, 3vw, 2rem) 1.25rem 3.5rem;
+  animation: doc-page-in 360ms ease both;
 }
 
 .doc-page-bar {
@@ -10,6 +11,8 @@
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.35rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgb(217 210 232 / 0.85);
 }
 
 .doc-page .brand-mark {
@@ -18,29 +21,29 @@
   color: var(--violet-strong);
 }
 
-.doc-missing {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: rgb(255 255 255 / 0.8);
-  padding: 1.75rem 1.5rem;
+.doc-page .empty-state {
+  margin-top: 0.5rem;
 }
 
-.doc-missing h1 {
-  margin: 0 0 0.5rem;
-  font-size: 1.6rem;
+@keyframes doc-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.doc-missing p {
-  margin: 0 0 1.1rem;
-  color: var(--ink-soft);
+@media (prefers-reduced-motion: reduce) {
+  .doc-page {
+    animation: none;
+  }
 }
 
-.btn-primary.inline {
-  display: inline-flex;
-  text-decoration: none;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--violet) 0%, var(--violet-strong) 100%);
-  color: #f8f6ff;
-  padding: 0.7rem 1rem;
-  font-weight: 700;
+@media (max-width: 560px) {
+  .doc-page-bar {
+    margin-bottom: 1.1rem;
+  }
 }

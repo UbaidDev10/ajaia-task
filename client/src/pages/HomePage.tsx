@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DocumentRow } from "../components/DocumentRow";
+import { EmptyState } from "../components/EmptyState";
+import { LoadingBlock } from "../components/LoadingBlock";
+import { StatusBanner } from "../components/StatusBanner";
 import { UploadButton } from "../components/UploadButton";
 import { ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -31,6 +34,7 @@ export function HomePage() {
   const [owned, setOwned] = useState<DocumentListItem[]>([]);
   const [shared, setShared] = useState<DocumentListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,15 +44,35 @@ export function HomePage() {
     setShared(data.shared);
   }, []);
 
+  const loadDocuments = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    setError(null);
+    try {
+      await refresh();
+    } catch (err) {
+      setLoadFailed(true);
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Could not load documents.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [refresh]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setLoading(true);
+      setLoadFailed(false);
       setError(null);
       try {
         await refresh();
       } catch (err) {
         if (!cancelled) {
+          setLoadFailed(true);
           setError(
             err instanceof ApiError
               ? err.message
@@ -169,11 +193,35 @@ export function HomePage() {
         </div>
       </section>
 
-      {error ? <p className="home-error">{error}</p> : null}
+      {error ? (
+        <StatusBanner
+          message={error}
+          onRetry={loadFailed ? () => void loadDocuments() : undefined}
+          onDismiss={() => setError(null)}
+        />
+      ) : null}
 
       {loading ? (
-        <p className="muted">Loading documents…</p>
-      ) : (
+        <LoadingBlock label="Loading documents…" lines={4} />
+      ) : null}
+
+      {!loading && loadFailed ? (
+        <EmptyState
+          title="Couldn’t load your workspace"
+          description="Check that the API is running, then try again."
+          action={
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => void loadDocuments()}
+            >
+              Try again
+            </button>
+          }
+        />
+      ) : null}
+
+      {!loading && !loadFailed ? (
         <>
           <section className="doc-section" aria-labelledby="owned-heading">
             <div className="doc-section-head">
@@ -181,11 +229,28 @@ export function HomePage() {
               <span className="doc-count">{owned.length}</span>
             </div>
             {owned.length === 0 ? (
-              <div className="home-empty compact">
-                <div className="empty-glow" aria-hidden="true" />
-                <h3>No documents yet</h3>
-                <p>Create your first draft to get started.</p>
-              </div>
+              <EmptyState
+                compact
+                title="No documents yet"
+                description="Start a blank draft or upload a .txt / .md file."
+                action={
+                  <>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      disabled={busy}
+                      onClick={handleCreate}
+                    >
+                      New document
+                    </button>
+                    <UploadButton
+                      disabled={busy}
+                      onImported={handleImported}
+                      onError={(message) => setError(message || null)}
+                    />
+                  </>
+                }
+              />
             ) : (
               <ul className="doc-list">
                 {owned.map((doc) => (
@@ -207,9 +272,11 @@ export function HomePage() {
               <span className="doc-count">{shared.length}</span>
             </div>
             {shared.length === 0 ? (
-              <p className="doc-empty-note">
-                Documents others share with you will appear here.
-              </p>
+              <EmptyState
+                compact
+                title="Nothing shared yet"
+                description="When someone shares a document with you, it shows up here with a viewer or editor badge."
+              />
             ) : (
               <ul className="doc-list">
                 {shared.map((doc) => (
@@ -227,7 +294,7 @@ export function HomePage() {
             )}
           </section>
         </>
-      )}
+      ) : null}
     </div>
   );
 }

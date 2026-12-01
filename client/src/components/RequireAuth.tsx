@@ -7,8 +7,11 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <main className="shell">
-        <p className="muted">Checking session…</p>
+      <main className="session-loading">
+        <div>
+          <p className="brand-mark">Ajaia Task</p>
+          <p className="muted">Checking your session…</p>
+        </div>
       </main>
     );
   }

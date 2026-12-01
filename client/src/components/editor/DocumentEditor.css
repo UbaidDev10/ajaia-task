@@ -92,6 +92,23 @@
   min-height: 22rem;
 }
 
+@media (max-width: 560px) {
+  .editor-meta {
+    align-items: flex-start;
+  }
+
+  .editor-meta-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .editor-sheet {
+    padding: 1rem;
+    min-height: 16rem;
+    border-radius: var(--radius-lg);
+  }
+}
+
 .editor-sheet.is-readonly {
   background: rgb(252 250 255 / 0.92);
 }
