@@ -2,7 +2,10 @@ export type ApiErrorBody = {
   error?: { code?: string; message?: string };
 };
 
-/** Absolute API origin in production (e.g. Railway). Empty in local Vite proxy. */
+/**
+ * Optional absolute API origin. Leave empty on Vercel so `/api` stays same-origin
+ * (proxied to Railway) and auth cookies work in Incognito / third-party-cookie locks.
+ */
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(
   /\/$/,
   "",

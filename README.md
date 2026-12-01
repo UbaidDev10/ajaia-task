@@ -102,10 +102,11 @@ The API uses Node’s built-in SQLite (`node:sqlite`) — no native addon — vi
 
 1. Import the GitHub repo → set **Root Directory** to `client`
 2. Framework preset: Vite (default build `npm run build`, output `dist`)
-3. Environment variable (Production):  
-   `VITE_API_BASE=https://server-production-99e6c331.up.railway.app`
+3. **Do not set `VITE_API_BASE` on Vercel.** `client/vercel.json` proxies `/api/*` to the Railway API so session cookies stay first-party (needed for Chrome / Incognito).
 4. Deploy, copy the `*.vercel.app` URL
-5. On Railway, set `CLIENT_ORIGIN` to that exact URL (no trailing slash) and redeploy the API so CORS/cookies allow the SPA
+5. On Railway, set `CLIENT_ORIGIN` to that exact URL (no trailing slash) and redeploy the API
+
+Local Vite still proxies `/api` to `localhost:4000`. Only set `VITE_API_BASE` if you intentionally call the API on another origin.
 
 ## Project docs
 
