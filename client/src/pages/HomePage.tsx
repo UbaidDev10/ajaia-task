@@ -1,32 +1,55 @@
 import { useAuth } from "../lib/auth";
 import "./HomePage.css";
 
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export function HomePage() {
   const { user, logout } = useAuth();
+  const firstName = user?.name.split(" ")[0] ?? "there";
 
   return (
     <div className="home">
-      <header className="home-header">
-        <div>
-          <p className="eyebrow">Ajaia Task</p>
-          <h1>Documents</h1>
-        </div>
+      <header className="home-topbar">
+        <p className="brand-mark">Ajaia Task</p>
         <div className="home-user">
-          <div>
+          <span className="user-avatar" aria-hidden="true">
+            {user ? initials(user.name) : "?"}
+          </span>
+          <div className="user-meta">
             <p className="user-name">{user?.name}</p>
             <p className="user-email">{user?.email}</p>
           </div>
-          <button type="button" className="btn-secondary" onClick={() => logout()}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => logout()}
+          >
             Sign out
           </button>
         </div>
       </header>
 
-      <section className="home-panel">
-        <h2>Your workspace</h2>
+      <section className="home-hero">
+        <p className="eyebrow">Workspace</p>
+        <h1>Hello, {firstName}</h1>
+        <p className="lede">
+          Your documents will live here — owned and shared in one quiet place.
+        </p>
+      </section>
+
+      <section className="home-empty" aria-label="Documents">
+        <div className="empty-glow" aria-hidden="true" />
+        <h2>No documents yet</h2>
         <p>
-          You are signed in. Your documents will show up here once the workspace
-          list is connected.
+          When document creation is ready, you will start new drafts and open
+          shared files from this screen.
         </p>
       </section>
     </div>

@@ -6,20 +6,22 @@
 
 .eyebrow {
   margin: 0 0 0.75rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #5c6b7a;
+  color: var(--violet-strong);
 }
 
 .muted {
   margin: 0;
-  color: #5c6b7a;
+  color: var(--muted);
 }
 
 .lede {
   margin: 0;
   font-size: 1.05rem;
   line-height: 1.55;
-  color: #3d4b59;
+  color: var(--ink-soft);
 }

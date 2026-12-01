@@ -1,12 +1,36 @@
 :root {
   color-scheme: light;
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  --font-display: "Figtree", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-body: "Figtree", "Segoe UI", "Helvetica Neue", sans-serif;
+
+  --ink: #1c1530;
+  --ink-soft: #4b4263;
+  --muted: #6f6685;
+  --line: #d9d2e8;
+  --line-strong: #bdb3d4;
+  --surface: #fbf9ff;
+  --surface-raised: #ffffff;
+  --canvas-top: #f3effb;
+  --canvas-bottom: #e8e1f5;
+  --violet: #6d4aff;
+  --violet-strong: #5636e0;
+  --violet-soft: #ece6ff;
+  --violet-glow: #cbbfff;
+  --danger: #b42318;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-soft: 0 18px 50px rgb(48 28 110 / 0.1);
+
+  font-family: var(--font-body);
   line-height: 1.5;
   font-weight: 400;
-  color: #15202b;
+  color: var(--ink);
   background:
-    radial-gradient(circle at top left, #e8eef5 0%, transparent 45%),
-    linear-gradient(180deg, #f3f6f9 0%, #e9eef3 100%);
+    radial-gradient(circle at 8% 12%, rgb(109 74 255 / 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 92% 8%, rgb(203 191 255 / 0.45) 0%, transparent 34%),
+    linear-gradient(180deg, var(--canvas-top) 0%, var(--canvas-bottom) 100%);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -25,4 +49,17 @@ body {
 
 #root {
   min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
 }
