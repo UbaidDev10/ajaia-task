@@ -2,7 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { env } from "./config/env.js";
-import { closeDb, getDb, migrate } from "./db/index.js";
+import { closeDb, getDb, migrate, seed } from "./db/index.js";
 import { errorHandler } from "./middleware/errors.js";
 import { attachUser } from "./middleware/session.js";
 import { authRouter } from "./routes/auth.js";
@@ -10,7 +10,9 @@ import { documentsRouter } from "./routes/documents.js";
 
 const app = express();
 
-migrate(getDb());
+const db = getDb();
+migrate(db);
+seed(db);
 
 app.use(
   cors({
@@ -35,8 +37,8 @@ app.use("/api/documents", documentsRouter);
 
 app.use(errorHandler);
 
-const server = app.listen(env.port, () => {
-  console.log(`server listening on http://localhost:${env.port}`);
+const server = app.listen(env.port, "0.0.0.0", () => {
+  console.log(`server listening on http://0.0.0.0:${env.port}`);
 });
 
 function shutdown(signal: string) {

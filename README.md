@@ -86,6 +86,17 @@ Maya owns a seeded **Welcome to Ajaia Task** document. Use Share in the editor t
 | `npm run build` | Build both workspaces |
 | `npm run lint` | Lint / typecheck workspaces |
 
+## Deploy notes (API on Railway)
+
+The API uses `better-sqlite3` (native). On Railway, deploy with the root `Dockerfile` so the addon is compiled for Linux.
+
+1. Service root: repo root (not `server/`)
+2. Builder: Dockerfile (`railway.toml` sets this)
+3. Clear custom Build/Start overrides in the Railway UI (use image defaults)
+4. Volume mount: `/data`
+5. Env: `NODE_ENV=production`, `SESSION_SECRET=…`, `DATABASE_PATH=/data/ajaia.db`, `CLIENT_ORIGIN=<vercel-url>`
+6. Health check: `/api`
+
 ## Project docs
 
 - [architecture-overview.md](architecture-overview.md) — priorities and technical approach
