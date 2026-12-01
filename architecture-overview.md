@@ -11,26 +11,45 @@
 
 | Layer | Choice |
 | --- | --- |
-| Client | Vite + React + TypeScript |
+| Client | Vite + React + TypeScript, TipTap editor, React Router |
 | Server | Node.js + Express + TypeScript |
 | Data | SQLite (`better-sqlite3`), local file under `server/data/` |
-| Editor | Rich-text library chosen during the editing step |
-| Auth | Seeded users + HTTP-only JWT session cookie |
+| Auth | Seeded users + HTTP-only JWT session cookie (`jose`) |
+| Import | Multer upload + `marked` for Markdown → TipTap JSON |
 
 ## Code shape
 
 ```
-Browser (React) ── /api ──▶ Express routes ──▶ services ──▶ database
+Browser (React) ── /api ──▶ Express routes ──▶ services ──▶ SQLite
+                              │
+                              └── access helpers (owner / editor / viewer)
 ```
 
-- Route handlers stay thin: validate input, call a service, return JSON.
-- Access checks live in one place so owned vs shared behavior stays consistent.
-- Document content will be stored in a structured form so formatting survives reopen.
+- Route handlers stay thin: parse input, call a service, return JSON.
+- Access checks live in `server/src/services/access.ts` so owned vs shared behavior stays consistent. Missing access returns **404** (not 403) so document existence is not leaked.
+- Document body is TipTap/ProseMirror JSON, validated before save so formatting survives reopen.
+- Sharing is owner-only: grant by email (`viewer` | `editor`), change role, or revoke. List endpoints separate **owned** and **shared**.
+- Collaboration model is **debounced autosave**, not realtime CRDT. That keeps the core reliable inside the timebox.
 
-## Intentional non-goals (initial scope)
+## Main surfaces
+
+| Surface | Responsibility |
+| --- | --- |
+| Auth routes | Login / logout / me; cookie session middleware |
+| Documents routes | List, create, get, patch (title/content), delete, import |
+| Shares routes | Nested under `/api/documents/:id/shares` |
+| Client pages | Login, dashboard, document editor + share dialog |
+
+## Persistence and deploy notes
+
+- Local default: file SQLite at `DATABASE_PATH` (default `./data/ajaia.db`).
+- For hosted APIs, prefer a durable volume for SQLite, or swap to Postgres/Turso later without changing the service boundaries much.
+- Client can deploy separately (e.g. Vercel); set `CLIENT_ORIGIN` and proxy or point the SPA at the API origin with credentials.
+
+## Intentional non-goals (core scope)
 
 - Real-time CRDT collaboration and live cursors
 - Self-serve signup and password reset
-- Comments, folders, search, PDF export
+- Comments, folders, search, public links, PDF / `.docx`
 
-These can be revisited if time remains after the core slice is solid.
+These remain stretch or follow-up once the core slice is solid.

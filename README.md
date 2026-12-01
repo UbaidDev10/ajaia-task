@@ -2,27 +2,34 @@
 
 A lightweight collaborative document editor for the Ajaia AI-Native Full Stack assignment.
 
-**Stack:** React + TypeScript (Vite) client · Node.js + Express + TypeScript server
+**Stack:** React + TypeScript (Vite) client · Node.js + Express + TypeScript API · SQLite
+
+## What works
+
+- Sign in with seeded demo accounts (HTTP-only JWT cookie)
+- Create, rename, delete, and open documents
+- TipTap rich text (headings, bold/italic/underline, lists) with debounced autosave
+- Import `.txt` / `.md` (max 2 MB) into a new document
+- Share by email with `viewer` or `editor` roles; dashboard splits **My documents** / **Shared with me**
+- Viewers are read-only; editors can edit but cannot manage shares or delete
+- Empty, loading, and error states with retry
+- Automated server tests for sharing access and file import (`npm test`)
+
+## What was cut / next
+
+| Cut from core (timebox) | Next when ready |
+| --- | --- |
+| Realtime CRDT / live cursors | Deploy client + API (see C15 notes in plan) |
+| Signup, public links, folders, search | Optional stretch: export, version history, or presence |
+| Images / tables / PDF / `.docx` import | Fill live URL + screenshots in `SUBMISSION.md` |
 
 ## Layout
 
 ```
 ajaia-task/
-├── client/                     React + TypeScript (Vite)
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── lib/
-│       └── styles/
-├── server/                     Node.js + Express + TypeScript
-│   └── src/
-│       ├── config/
-│       ├── routes/
-│       ├── middleware/
-│       ├── services/
-│       ├── db/
-│       └── types/
-├── docs/previews/              Screenshots and demo assets
+├── client/                  React + TypeScript (Vite)
+├── server/                  Express + TypeScript + SQLite
+├── docs/previews/           Screenshots (add when recording)
 ├── architecture-overview.md
 ├── ai-native-notes.md
 ├── SUBMISSION.md
@@ -38,12 +45,14 @@ ajaia-task/
 
 ```bash
 npm install
-npm run db:setup      # creates ./server/data/ajaia.db, applies schema, seeds demo users
+npm run db:setup      # creates server/data/ajaia.db, schema, demo users
 npm run dev:server    # http://localhost:4000
 npm run dev:client    # http://localhost:5173
 ```
 
-The Vite app proxies `/api` to the server. Local data lives in SQLite at `server/data/ajaia.db` (gitignored). Delete that folder and re-run `npm run db:setup` for a clean database.
+The Vite app proxies `/api` to the API. Copy `server/.env.example` to `server/.env` if you need to override defaults (`PORT`, `CLIENT_ORIGIN`, `DATABASE_PATH`, `SESSION_SECRET`).
+
+Local data lives in SQLite at `server/data/ajaia.db` (gitignored). Delete that folder and re-run `npm run db:setup` for a clean database.
 
 ### Demo accounts
 
@@ -53,7 +62,17 @@ The Vite app proxies `/api` to the server. Local data lives in SQLite at `server
 | Jordan Lee | `jordan@example.com` | `workspace24` |
 | Sam Okonkwo | `sam@example.com` | `workspace24` |
 
-Maya owns a seeded “Welcome to Ajaia Task” document.
+Maya owns a seeded **Welcome to Ajaia Task** document. Use Share in the editor to invite Jordan or Sam by email.
+
+### Limits
+
+| Limit | Value |
+| --- | --- |
+| Upload types | `.txt`, `.md` |
+| Upload size | 2 MB |
+| Title length | 200 characters |
+| Document JSON size | ~1 MB serialized |
+| Session | 7-day HTTP-only cookie |
 
 ## Scripts
 
@@ -62,6 +81,7 @@ Maya owns a seeded “Welcome to Ajaia Task” document.
 | `npm run dev:client` | Start the React app |
 | `npm run dev:server` | Start the API |
 | `npm run db:setup` | Migrate schema and seed demo data |
+| `npm test` | Run server Vitest suite |
 | `npm run build` | Build both workspaces |
 | `npm run lint` | Lint / typecheck workspaces |
 
