@@ -1,0 +1,119 @@
+.select-menu {
+  position: relative;
+  display: inline-block;
+  min-width: 7.5rem;
+}
+
+.select-menu-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.62rem 0.85rem 0.62rem 0.95rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.select-menu-trigger:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: rgb(252 250 255);
+}
+
+.select-menu.is-open .select-menu-trigger,
+.select-menu-trigger:focus-visible {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px rgb(109 74 255 / 0.16);
+  outline: none;
+}
+
+.select-menu-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.select-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.select-menu-chevron {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  color: var(--violet-strong);
+  transition: transform 0.15s ease;
+}
+
+.select-menu.is-open .select-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.select-menu-list {
+  z-index: 60;
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.98);
+  box-shadow: var(--shadow-soft);
+  animation: select-rise 160ms ease both;
+}
+
+.select-menu-list.is-portal {
+  position: fixed;
+}
+
+.select-menu-option {
+  width: 100%;
+  display: block;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+}
+
+.select-menu-option:hover,
+.select-menu-option.is-active {
+  background: var(--violet-soft);
+  color: var(--violet-strong);
+}
+
+@keyframes select-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-menu-list,
+  .select-menu-chevron {
+    animation: none;
+    transition: none;
+  }
+}

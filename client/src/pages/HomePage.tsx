@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ConfirmModal, PromptModal } from "../components/AppModal";
 import { DocumentRow } from "../components/DocumentRow";
 import { EmptyState } from "../components/EmptyState";
 import { LoadingBlock } from "../components/LoadingBlock";
@@ -37,6 +38,12 @@ export function HomePage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [renameTarget, setRenameTarget] = useState<DocumentListItem | null>(
+    null,
+  );
+  const [deleteTarget, setDeleteTarget] = useState<DocumentListItem | null>(
+    null,
+  );
 
   const refresh = useCallback(async () => {
     const data = await listDocuments();
@@ -103,17 +110,24 @@ export function HomePage() {
     }
   }
 
-  async function handleRename(doc: DocumentListItem) {
-    const next = window.prompt("Rename document", doc.title);
-    if (next === null) return;
-    const title = next.trim();
-    if (!title || title === doc.title) return;
+  async function confirmRename(rawTitle: string) {
+    if (!renameTarget) return;
+    const title = rawTitle.trim();
+    if (!title) {
+      setError("Title cannot be empty.");
+      return;
+    }
+    if (title === renameTarget.title) {
+      setRenameTarget(null);
+      return;
+    }
 
     setBusy(true);
     setError(null);
     try {
-      await renameDocument(doc.id, title);
+      await renameDocument(renameTarget.id, title);
       await refresh();
+      setRenameTarget(null);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "Could not rename document.",
@@ -123,15 +137,15 @@ export function HomePage() {
     }
   }
 
-  async function handleDelete(doc: DocumentListItem) {
-    const ok = window.confirm(`Delete “${doc.title}”? This cannot be undone.`);
-    if (!ok) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
 
     setBusy(true);
     setError(null);
     try {
-      await deleteDocument(doc.id);
+      await deleteDocument(deleteTarget.id);
       await refresh();
+      setDeleteTarget(null);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "Could not delete document.",
@@ -258,8 +272,8 @@ export function HomePage() {
                     key={doc.id}
                     doc={doc}
                     busy={busy}
-                    onRename={handleRename}
-                    onDelete={handleDelete}
+                    onRename={setRenameTarget}
+                    onDelete={setDeleteTarget}
                   />
                 ))}
               </ul>
@@ -285,7 +299,7 @@ export function HomePage() {
                     doc={doc}
                     busy={busy}
                     onRename={
-                      doc.role === "editor" ? handleRename : undefined
+                      doc.role === "editor" ? setRenameTarget : undefined
                     }
                     onDelete={undefined}
                   />
@@ -295,6 +309,33 @@ export function HomePage() {
           </section>
         </>
       ) : null}
+
+      <PromptModal
+        open={Boolean(renameTarget)}
+        title="Rename document"
+        description="Choose a clear title so collaborators can find it quickly."
+        label="Title"
+        initialValue={renameTarget?.title ?? ""}
+        confirmLabel="Save title"
+        busy={busy}
+        onCancel={() => setRenameTarget(null)}
+        onConfirm={(value) => void confirmRename(value)}
+      />
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete document?"
+        description={
+          deleteTarget
+            ? `“${deleteTarget.title}” will be permanently deleted for you and everyone it’s shared with.`
+            : ""
+        }
+        confirmLabel="Delete"
+        danger
+        busy={busy}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 }

@@ -13,7 +13,7 @@
 .share-dialog {
   width: min(34rem, 100%);
   max-height: min(36rem, calc(100vh - 2.5rem));
-  overflow: auto;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: calc(var(--radius-lg) + 4px);
   background:
@@ -47,26 +47,27 @@
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 0.5rem;
-}
-
-.share-fields input,
-.share-fields select,
-.share-row select {
-  font: inherit;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  padding: 0.65rem 0.75rem;
+  align-items: center;
 }
 
 .share-fields input {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.65rem 0.9rem;
   min-width: 0;
 }
 
-.share-fields select,
-.share-row select {
-  cursor: pointer;
+.share-fields input:focus {
+  outline: none;
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px rgb(109 74 255 / 0.16);
+}
+
+.share-role-select {
+  min-width: 8.25rem;
 }
 
 .share-submit {
@@ -93,6 +94,9 @@
   margin-top: 0.35rem;
   border-top: 1px solid var(--line);
   padding-top: 0.85rem;
+  max-height: min(16rem, 42vh);
+  overflow: auto;
+  padding-right: 0.15rem;
 }
 
 .share-list {
@@ -194,8 +198,9 @@
     grid-area: person;
   }
 
-  .share-row select {
+  .share-row .share-role-select {
     grid-area: role;
+    width: 100%;
   }
 
   .share-row .btn-text {
