@@ -44,6 +44,8 @@ export function HomePage() {
   const [deleteTarget, setDeleteTarget] = useState<DocumentListItem | null>(
     null,
   );
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const refresh = useCallback(async () => {
     const data = await listDocuments();
@@ -159,6 +161,20 @@ export function HomePage() {
     navigate(`/docs/${document.id}`);
   }
 
+  async function confirmSignOut() {
+    setSigningOut(true);
+    try {
+      await logout();
+      setSignOutOpen(false);
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Could not sign out.",
+      );
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
     <div className="home">
       <header className="home-topbar">
@@ -174,7 +190,7 @@ export function HomePage() {
           <button
             type="button"
             className="btn-secondary"
-            onClick={() => logout()}
+            onClick={() => setSignOutOpen(true)}
           >
             Sign out
           </button>
@@ -335,6 +351,16 @@ export function HomePage() {
         busy={busy}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => void confirmDelete()}
+      />
+
+      <ConfirmModal
+        open={signOutOpen}
+        title="Sign out?"
+        description="You’ll need to sign in again to open your documents."
+        confirmLabel="Sign out"
+        busy={signingOut}
+        onCancel={() => setSignOutOpen(false)}
+        onConfirm={() => void confirmSignOut()}
       />
     </div>
   );

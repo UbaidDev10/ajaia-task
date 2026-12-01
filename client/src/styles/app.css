@@ -29,20 +29,25 @@
 .btn-secondary {
   font: inherit;
   cursor: pointer;
-  border: 1px solid transparent;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: var(--violet-soft);
+  background: linear-gradient(180deg, #f4f0ff 0%, #ebe4ff 100%);
   color: var(--violet-strong);
   padding: 0.55rem 0.9rem;
   font-weight: 700;
+  box-shadow: 0 1px 2px rgb(48 28 110 / 0.08);
   transition:
     background 0.15s ease,
-    color 0.15s ease;
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #ddd2ff;
+  background: linear-gradient(180deg, #ebe3ff 0%, #ddd2ff 100%);
+  border-color: var(--violet);
   color: var(--ink);
+  box-shadow: 0 4px 14px rgb(109 74 255 / 0.14);
 }
 
 .btn-secondary:disabled {

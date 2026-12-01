@@ -151,14 +151,7 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
     }
   }
 
-  const statusLabel =
-    saveState === "saving"
-      ? "Saving…"
-      : saveState === "unsaved"
-        ? "Unsaved changes…"
-        : saveState === "error"
-          ? "Not saved"
-          : "Saved";
+  const isSaving = saveState === "unsaved" || saveState === "saving";
 
   async function handleExport() {
     setExporting(true);
@@ -210,16 +203,25 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
               className={`save-status ${saveState === "error" ? "is-error" : ""}`}
               aria-live="polite"
             >
-              {statusLabel}
-              {saveState === "error" ? (
-                <button
-                  type="button"
-                  className="btn-text retry"
-                  onClick={() => void persist()}
-                >
-                  Retry
-                </button>
-              ) : null}
+              {isSaving ? (
+                <>
+                  <span className="save-spinner" aria-hidden="true" />
+                  <span className="sr-only">Saving</span>
+                </>
+              ) : saveState === "error" ? (
+                <>
+                  Not saved
+                  <button
+                    type="button"
+                    className="btn-text retry"
+                    onClick={() => void persist()}
+                  >
+                    Retry
+                  </button>
+                </>
+              ) : (
+                "Saved"
+              )}
             </p>
           ) : null}
         </div>
