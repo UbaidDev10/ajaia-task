@@ -25,3 +25,55 @@
   line-height: 1.55;
   color: var(--ink-soft);
 }
+
+.btn-secondary {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--violet-soft);
+  color: var(--violet-strong);
+  padding: 0.55rem 0.9rem;
+  font-weight: 700;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #ddd2ff;
+  color: var(--ink);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-text {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: var(--violet-strong);
+  font-weight: 600;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-text:hover:not(:disabled) {
+  background: var(--violet-soft);
+}
+
+.btn-text.danger {
+  color: var(--danger);
+}
+
+.btn-text.danger:hover:not(:disabled) {
+  background: #fdecea;
+}
+
+.btn-text:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

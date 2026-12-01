@@ -5,6 +5,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../lib/api";
 import { saveDocument, type DocumentDetail } from "../../lib/documents";
+import { ShareDialog } from "../ShareDialog";
 import { EditorToolbar } from "./EditorToolbar";
 import "./DocumentEditor.css";
 
@@ -19,9 +20,11 @@ const AUTOSAVE_MS = 700;
 
 export function DocumentEditor({ document, onDocumentChange }: Props) {
   const readOnly = document.role === "viewer";
+  const isOwner = document.role === "owner";
   const [title, setTitle] = useState(document.title);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const titleRef = useRef(document.title);
   const contentRef = useRef<JSONContent>(
@@ -161,22 +164,43 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
               ? "Can edit"
               : "View only"}
         </p>
-        <p
-          className={`save-status ${saveState === "error" ? "is-error" : ""}`}
-          aria-live="polite"
-        >
-          {statusLabel}
-          {saveState === "error" ? (
+        <div className="editor-meta-actions">
+          {isOwner ? (
             <button
               type="button"
-              className="btn-text retry"
-              onClick={() => void persist()}
+              className="btn-secondary share-open"
+              onClick={() => setShareOpen(true)}
             >
-              Retry
+              Share
             </button>
           ) : null}
-        </p>
+          {!readOnly ? (
+            <p
+              className={`save-status ${saveState === "error" ? "is-error" : ""}`}
+              aria-live="polite"
+            >
+              {statusLabel}
+              {saveState === "error" ? (
+                <button
+                  type="button"
+                  className="btn-text retry"
+                  onClick={() => void persist()}
+                >
+                  Retry
+                </button>
+              ) : null}
+            </p>
+          ) : null}
+        </div>
       </div>
+
+      {isOwner ? (
+        <ShareDialog
+          open={shareOpen}
+          documentId={document.id}
+          onClose={() => setShareOpen(false)}
+        />
+      ) : null}
 
       {readOnly ? (
         <h1 className="editor-title-readonly">{document.title}</h1>

@@ -11,6 +11,18 @@
   gap: 0.5rem 1rem;
 }
 
+.editor-meta-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+}
+
+.share-open {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.9rem;
+}
+
 .save-status {
   margin: 0;
   display: inline-flex;

@@ -7,12 +7,13 @@ import {
 type Props = {
   doc: DocumentListItem;
   busy: boolean;
-  onRename: (doc: DocumentListItem) => void;
-  onDelete: (doc: DocumentListItem) => void;
+  onRename?: (doc: DocumentListItem) => void;
+  onDelete?: (doc: DocumentListItem) => void;
 };
 
 export function DocumentRow({ doc, busy, onRename, onDelete }: Props) {
-  const canManage = doc.role === "owner" || doc.role === "editor";
+  const canRename = Boolean(onRename) && doc.role !== "viewer";
+  const canDelete = Boolean(onDelete) && doc.role === "owner";
 
   return (
     <li className="doc-row">
@@ -24,28 +25,31 @@ export function DocumentRow({ doc, busy, onRename, onDelete }: Props) {
         </span>
       </Link>
       <div className="doc-actions">
-        {canManage ? (
+        {canRename ? (
           <button
             type="button"
             className="btn-text"
             disabled={busy}
-            onClick={() => onRename(doc)}
+            onClick={() => onRename?.(doc)}
           >
             Rename
           </button>
         ) : null}
-        {doc.role === "owner" ? (
+        {canDelete ? (
           <button
             type="button"
             className="btn-text danger"
             disabled={busy}
-            onClick={() => onDelete(doc)}
+            onClick={() => onDelete?.(doc)}
           >
             Delete
           </button>
-        ) : (
-          <span className="role-badge">{doc.role}</span>
-        )}
+        ) : null}
+        {doc.role !== "owner" ? (
+          <span className="role-badge">
+            {doc.role === "editor" ? "Editor" : "Viewer"}
+          </span>
+        ) : null}
       </div>
     </li>
   );

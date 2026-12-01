@@ -217,8 +217,10 @@ export function HomePage() {
                     key={doc.id}
                     doc={doc}
                     busy={busy}
-                    onRename={handleRename}
-                    onDelete={handleDelete}
+                    onRename={
+                      doc.role === "editor" ? handleRename : undefined
+                    }
+                    onDelete={undefined}
                   />
                 ))}
               </ul>
