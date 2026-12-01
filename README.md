@@ -8,21 +8,22 @@ A lightweight collaborative document editor for the Ajaia AI-Native Full Stack a
 
 - Sign in with seeded demo accounts (HTTP-only JWT cookie)
 - Create, rename, delete, and open documents
-- TipTap rich text (headings, bold/italic/underline, lists) with debounced autosave
+- TipTap rich text (headings, bold/italic/underline, lists) with **live Yjs sync** (~1s HTTP polling)
+- Presence avatars for who else has the document open
 - Import `.txt` / `.md` (max 2 MB) into a new document
 - Share by email with `viewer` or `editor` roles; dashboard splits **My documents** / **Shared with me**
-- Viewers are read-only; editors can edit but cannot manage shares or delete
+- Viewers are read-only (but still see live updates); editors can edit but cannot manage shares or delete
 - Empty, loading, and error states with retry
 - Export any accessible document as Markdown (`.md` download)
-- Automated server tests for sharing access, import, and export (`npm test`)
+- Automated server tests for sharing, import, export, and live sync/presence (`npm test`)
 
 ## What was cut / next
 
 | Out of scope for this submission | Next when ready |
 | --- | --- |
-| Realtime CRDT / live cursors | Deploy client + API |
-| Signup, public links, folders, search | Fill live URL + screenshots in `SUBMISSION.md` |
-| Images / tables / PDF / `.docx` import | Walkthrough video in `walkthrough-url.txt` |
+| Live cursors / selection awareness | Fill live URL + screenshots in `SUBMISSION.md` |
+| Signup, public links, folders, search | Walkthrough video in `walkthrough-url.txt` |
+| Images / tables / PDF / `.docx` import / version history | — |
 
 ## Layout
 

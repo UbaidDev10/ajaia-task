@@ -29,14 +29,14 @@ Browser (React) ── /api ──▶ Express routes ──▶ services ──�
 - Access checks live in `server/src/services/access.ts` so owned vs shared behavior stays consistent. Missing access returns **404** (not 403) so document existence is not leaked.
 - Document body is TipTap/ProseMirror JSON, validated before save so formatting survives reopen.
 - Sharing is owner-only: grant by email (`viewer` | `editor`), change role, or revoke. List endpoints separate **owned** and **shared**.
-- Collaboration model is **debounced autosave**, not realtime CRDT. That keeps the core reliable inside the timebox.
+- Collaboration model is **Yjs over short HTTP polling** (same approach as the Ajaia reference): merges concurrent edits, presence heartbeats, and avatar badges for who is in the document.
 
 ## Main surfaces
 
 | Surface | Responsibility |
 | --- | --- |
 | Auth routes | Login / logout / me; cookie session middleware |
-| Documents routes | List, create, get, patch (title/content), delete, import, Markdown export |
+| Documents routes | List, create, get, patch, sync (Yjs + presence), delete, import, Markdown export |
 | Shares routes | Nested under `/api/documents/:id/shares` |
 | Client pages | Login, dashboard, document editor, share dialog, Markdown download |
 
@@ -46,10 +46,10 @@ Browser (React) ── /api ──▶ Express routes ──▶ services ──�
 - For hosted APIs, prefer a durable volume for SQLite, or swap to Postgres/Turso later without changing the service boundaries much.
 - Client can deploy separately (e.g. Vercel); set `CLIENT_ORIGIN` and proxy or point the SPA at the API origin with credentials.
 
-## Intentional non-goals (core scope)
+## Intentional non-goals
 
-- Real-time CRDT collaboration and live cursors
+- Live cursors / selection awareness
 - Self-serve signup and password reset
-- Comments, folders, search, public links, PDF / `.docx`
+- Comments, folders, search, public links, PDF / `.docx`, version history UI
 
 These remain stretch or follow-up once the core slice is solid.
