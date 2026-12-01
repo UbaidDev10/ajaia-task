@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
   padding-bottom: 1rem;
   border-bottom: 1px solid rgb(217 210 232 / 0.85);
 }
@@ -89,18 +89,178 @@
 }
 
 .home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
   margin-bottom: 1.5rem;
 }
 
 .home-hero h1 {
-  margin: 0 0 0.55rem;
-  font-size: clamp(2rem, 4.5vw, 2.8rem);
+  margin: 0 0 0.45rem;
+  font-size: clamp(2rem, 4.5vw, 2.7rem);
   letter-spacing: -0.04em;
   color: var(--ink);
 }
 
 .home-hero .lede {
   max-width: 34rem;
+}
+
+.home-create {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--violet) 0%, var(--violet-strong) 100%);
+  color: #f8f6ff;
+  padding: 0.8rem 1.1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-create:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.home-create:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.home-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.doc-section {
+  margin-bottom: 1.75rem;
+}
+
+.doc-section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.75rem;
+}
+
+.doc-section-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--violet-strong);
+}
+
+.doc-count {
+  min-width: 1.4rem;
+  height: 1.4rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--violet-soft);
+  color: var(--violet-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 0.82);
+  overflow: hidden;
+}
+
+.doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.doc-row:last-child {
+  border-bottom: 0;
+}
+
+.doc-main {
+  min-width: 0;
+  flex: 1 1 14rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.doc-title {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
+}
+
+.doc-meta {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-text {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: var(--violet-strong);
+  font-weight: 600;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-text:hover:not(:disabled) {
+  background: var(--violet-soft);
+}
+
+.btn-text.danger {
+  color: var(--danger);
+}
+
+.btn-text.danger:hover:not(:disabled) {
+  background: #fdecea;
+}
+
+.btn-text:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.role-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.25rem 0.5rem;
+}
+
+.doc-empty-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
 .home-empty {
@@ -111,6 +271,10 @@
   background: rgb(255 255 255 / 0.72);
   padding: clamp(2rem, 5vw, 3rem) 1.5rem;
   text-align: center;
+}
+
+.home-empty.compact {
+  padding: 1.6rem 1.25rem;
 }
 
 .empty-glow {
@@ -124,19 +288,19 @@
   pointer-events: none;
 }
 
-.home-empty h2 {
+.home-empty h3 {
   position: relative;
-  margin: 0 0 0.5rem;
-  font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
 }
 
 .home-empty p {
   position: relative;
   margin: 0 auto;
-  max-width: 30rem;
+  max-width: 28rem;
   color: var(--ink-soft);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 @keyframes home-in {
@@ -159,5 +323,9 @@
 @media (max-width: 560px) {
   .user-meta {
     display: none;
+  }
+
+  .home-create {
+    width: 100%;
   }
 }

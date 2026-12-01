@@ -1,0 +1,66 @@
+.doc-page {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2rem) 1.25rem 3.5rem;
+}
+
+.doc-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.doc-page .brand-mark {
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--violet-strong);
+}
+
+.doc-sheet {
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius-lg) + 2px);
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.doc-sheet h1 {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  letter-spacing: -0.035em;
+}
+
+.doc-sheet-note {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.doc-missing {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 0.8);
+  padding: 1.75rem 1.5rem;
+}
+
+.doc-missing h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.doc-missing p {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+}
+
+.btn-primary.inline {
+  display: inline-flex;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--violet) 0%, var(--violet-strong) 100%);
+  color: #f8f6ff;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+}
