@@ -1,8 +1,16 @@
 import { Router } from "express";
+import multer from "multer";
 import { getDb } from "../db/client.js";
+import {
+  IMPORT_EXTENSIONS,
+  IMPORT_MAX_BYTES,
+  importFileToDocument,
+} from "../lib/import-file.js";
+import { AppError } from "../middleware/errors.js";
 import { requireUser } from "../middleware/session.js";
 import {
   createDocument,
+  createDocumentFromImport,
   deleteDocument,
   getDocument,
   listDocuments,
@@ -10,6 +18,11 @@ import {
 } from "../services/documents.js";
 
 export const documentsRouter = Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: IMPORT_MAX_BYTES, files: 1 },
+});
 
 documentsRouter.use(requireUser);
 
@@ -29,6 +42,52 @@ documentsRouter.post("/", (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+documentsRouter.post("/import", (req, res, next) => {
+  upload.single("file")(req, res, (err: unknown) => {
+    void (async () => {
+      try {
+        if (err instanceof multer.MulterError) {
+          if (err.code === "LIMIT_FILE_SIZE") {
+            throw new AppError(
+              400,
+              "FILE_TOO_LARGE",
+              "File is too large. Maximum size is 2 MB.",
+            );
+          }
+          throw new AppError(400, "UPLOAD_ERROR", err.message);
+        }
+        if (err) {
+          next(err);
+          return;
+        }
+
+        const file = req.file;
+        if (!file) {
+          throw new AppError(
+            400,
+            "VALIDATION_ERROR",
+            `Choose a file to upload (${IMPORT_EXTENSIONS.join(", ")}).`,
+          );
+        }
+
+        const imported = importFileToDocument({
+          originalName: file.originalname,
+          buffer: file.buffer,
+        });
+
+        const doc = createDocumentFromImport(getDb(), req.user!.id, {
+          title: imported.title,
+          contentJson: imported.contentJson,
+        });
+
+        res.status(201).json({ document: doc });
+      } catch (error) {
+        next(error);
+      }
+    })();
+  });
 });
 
 documentsRouter.get("/:id", (req, res, next) => {

@@ -143,6 +143,31 @@ export function createDocument(
   };
 }
 
+export function createDocumentFromImport(
+  db: Database.Database,
+  userId: string,
+  input: { title: string; contentJson: string },
+): DocumentDetail {
+  const title = normalizeTitle(input.title);
+  const now = new Date().toISOString();
+  const id = createId("doc");
+
+  db.prepare(
+    `INSERT INTO documents (id, owner_id, title, content, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(id, userId, title, input.contentJson, now, now);
+
+  return {
+    id,
+    title,
+    content: parseContent(input.contentJson),
+    role: "owner",
+    owner_id: userId,
+    created_at: now,
+    updated_at: now,
+  };
+}
+
 export function getDocument(
   db: Database.Database,
   userId: string,
