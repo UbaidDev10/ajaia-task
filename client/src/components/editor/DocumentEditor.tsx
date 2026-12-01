@@ -1,174 +1,119 @@
-import Underline from "@tiptap/extension-underline";
-import type { JSONContent } from "@tiptap/react";
 import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDocumentSync } from "../../hooks/useDocumentSync";
 import { ApiError } from "../../lib/api";
+import { createCollaborativeExtensions, initials } from "../../lib/collab";
 import {
   downloadDocumentMarkdown,
-  saveDocument,
   type DocumentDetail,
 } from "../../lib/documents";
+import { createCollabSession } from "../../lib/sync-engine";
 import { ShareDialog } from "../ShareDialog";
 import { EditorToolbar } from "./EditorToolbar";
 import "./DocumentEditor.css";
-
-type SaveState = "saved" | "unsaved" | "saving" | "error";
 
 type Props = {
   document: DocumentDetail;
   onDocumentChange?: (doc: DocumentDetail) => void;
 };
 
-const AUTOSAVE_MS = 700;
-
 export function DocumentEditor({ document, onDocumentChange }: Props) {
   const readOnly = document.role === "viewer";
   const isOwner = document.role === "owner";
-  const [title, setTitle] = useState(document.title);
-  const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [exportError, setExportError] = useState<string | null>(null);
+  const canEdit = !readOnly;
 
-  const titleRef = useRef(document.title);
-  const contentRef = useRef<JSONContent>(
-    (document.content as JSONContent) ?? { type: "doc", content: [] },
+  const [session] = useState(() =>
+    createCollabSession({
+      ydocState: document.ydocState,
+      revision: document.revision,
+    }),
   );
-  const saveTimer = useRef<number | null>(null);
-  const saveGeneration = useRef(0);
+
+  const extensions = useMemo(
+    () => createCollaborativeExtensions(session.ydoc),
+    [session],
+  );
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3] },
-      }),
-      Underline,
-    ],
-    content: contentRef.current,
-    editable: !readOnly,
+    extensions,
+    editable: canEdit,
     editorProps: {
       attributes: {
         class: "doc-content",
         "aria-label": "Document content",
       },
     },
-    onUpdate: ({ editor: current }) => {
-      if (readOnly) return;
-      contentRef.current = current.getJSON();
-      queueSave();
-    },
   });
 
   useEffect(() => {
-    titleRef.current = document.title;
-    setTitle(document.title);
-    contentRef.current =
-      (document.content as JSONContent) ?? { type: "doc", content: [] };
-    setSaveState("saved");
-    setSaveError(null);
-    editor?.commands.setContent(contentRef.current, { emitUpdate: false });
-  }, [document.id, editor]);
+    editor?.setEditable(canEdit);
+  }, [editor, canEdit]);
 
-  useEffect(() => {
-    editor?.setEditable(!readOnly);
-  }, [editor, readOnly]);
+  const [title, setTitle] = useState(document.title);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    return () => {
-      if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    };
-  }, []);
+  const handleRemoteTitle = useCallback(
+    (remoteTitle: string) => {
+      if (globalThis.document.activeElement === titleInputRef.current) return;
+      setTitle(remoteTitle);
+      onDocumentChange?.({ ...document, title: remoteTitle });
+    },
+    [document, onDocumentChange],
+  );
 
-  useEffect(() => {
-    function onBeforeUnload(event: BeforeUnloadEvent) {
-      if (saveState === "unsaved" || saveState === "saving") {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    }
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [saveState]);
+  const { status, collaborators, saveTitle, flush, retry } = useDocumentSync({
+    documentId: document.id,
+    session,
+    role: document.role,
+    onRemoteTitle: handleRemoteTitle,
+  });
 
-  function queueSave() {
-    setSaveState("unsaved");
-    setSaveError(null);
-    if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      void persist();
-    }, AUTOSAVE_MS);
-  }
-
-  async function persist(overrides?: { title?: string }) {
-    if (readOnly) return;
-    if (saveTimer.current) {
-      window.clearTimeout(saveTimer.current);
-      saveTimer.current = null;
-    }
-
-    const generation = ++saveGeneration.current;
-    const nextTitle = (overrides?.title ?? titleRef.current).trim();
-    if (!nextTitle) {
-      setSaveState("error");
-      setSaveError("Title cannot be empty.");
-      return;
-    }
-
-    setSaveState("saving");
-    try {
-      const { document: updated } = await saveDocument(document.id, {
-        title: nextTitle,
-        content: contentRef.current,
-      });
-      if (generation !== saveGeneration.current) return;
-      titleRef.current = updated.title;
-      setTitle(updated.title);
-      contentRef.current = updated.content as JSONContent;
-      setSaveState("saved");
-      setSaveError(null);
-      onDocumentChange?.(updated);
-    } catch (err) {
-      if (generation !== saveGeneration.current) return;
-      setSaveState("error");
-      setSaveError(
-        err instanceof ApiError ? err.message : "Could not save document.",
-      );
-    }
+  function handleTitleChange(value: string) {
+    setTitle(value);
+    if (value.trim() !== "") saveTitle(value.trim());
   }
 
   function handleTitleBlur() {
-    if (readOnly) return;
+    if (!canEdit) return;
     const next = title.trim();
     if (!next) {
-      setTitle(titleRef.current);
+      setTitle(document.title);
       return;
     }
-    if (next !== titleRef.current) {
-      titleRef.current = next;
-      void persist({ title: next });
+    if (next !== document.title) {
+      saveTitle(next);
+      onDocumentChange?.({ ...document, title: next });
     }
   }
-
-  const isSaving = saveState === "unsaved" || saveState === "saving";
 
   async function handleExport() {
     setExporting(true);
     setExportError(null);
     try {
-      if (!readOnly && (saveState === "unsaved" || saveState === "saving")) {
-        await persist();
+      if (canEdit && status.state !== "saved") {
+        const ok = await flush();
+        if (!ok) {
+          throw new Error("Save your changes before exporting.");
+        }
       }
-      await downloadDocumentMarkdown(document.id, titleRef.current);
+      await downloadDocumentMarkdown(document.id, title);
     } catch (err) {
       setExportError(
-        err instanceof ApiError ? err.message : "Could not export Markdown.",
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Could not export Markdown.",
       );
     } finally {
       setExporting(false);
     }
   }
+
+  const isSaving = status.state === "unsaved" || status.state === "saving";
 
   return (
     <div className="document-editor">
@@ -181,6 +126,23 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
               : "View only"}
         </p>
         <div className="editor-meta-actions">
+          {collaborators.length > 0 ? (
+            <ul
+              className="presence-avatars"
+              aria-label="Also in this document"
+            >
+              {collaborators.map((person) => (
+                <li
+                  key={person.id}
+                  className="presence-avatar"
+                  title={`${person.name} is here`}
+                >
+                  <span aria-hidden="true">{initials(person.name)}</span>
+                  <span className="sr-only">{person.name}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <button
             type="button"
             className="btn-secondary share-open"
@@ -198,9 +160,9 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
               Share
             </button>
           ) : null}
-          {!readOnly ? (
+          {canEdit ? (
             <p
-              className={`save-status ${saveState === "error" ? "is-error" : ""}`}
+              className={`save-status ${status.state === "error" ? "is-error" : ""}`}
               aria-live="polite"
             >
               {isSaving ? (
@@ -208,13 +170,13 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
                   <span className="save-spinner" aria-hidden="true" />
                   <span className="sr-only">Saving</span>
                 </>
-              ) : saveState === "error" ? (
+              ) : status.state === "error" ? (
                 <>
                   Not saved
                   <button
                     type="button"
                     className="btn-text retry"
-                    onClick={() => void persist()}
+                    onClick={() => retry()}
                   >
                     Retry
                   </button>
@@ -236,17 +198,14 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
       ) : null}
 
       {readOnly ? (
-        <h1 className="editor-title-readonly">{document.title}</h1>
+        <h1 className="editor-title-readonly">{title}</h1>
       ) : (
         <input
+          ref={titleInputRef}
           className="editor-title-input"
           value={title}
           aria-label="Document title"
-          onChange={(e) => {
-            setTitle(e.target.value);
-            titleRef.current = e.target.value;
-            queueSave();
-          }}
+          onChange={(e) => handleTitleChange(e.target.value)}
           onBlur={handleTitleBlur}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -257,13 +216,15 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
         />
       )}
 
-      {saveError ? <p className="editor-error">{saveError}</p> : null}
+      {status.state === "error" ? (
+        <p className="editor-error">{status.message}</p>
+      ) : null}
       {exportError ? <p className="editor-error">{exportError}</p> : null}
 
       {readOnly ? (
         <p className="viewer-banner">
           You can view this document, but only editors and the owner can change
-          it.
+          it. Live updates still appear while others edit.
         </p>
       ) : editor ? (
         <EditorToolbar editor={editor} />

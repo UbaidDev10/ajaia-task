@@ -119,7 +119,11 @@ export function DocumentPage() {
       ) : null}
 
       {!loading && doc ? (
-        <DocumentEditor document={doc} onDocumentChange={setDoc} />
+        <DocumentEditor
+          key={doc.id}
+          document={doc}
+          onDocumentChange={setDoc}
+        />
       ) : null}
     </div>
   );

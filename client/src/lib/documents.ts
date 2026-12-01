@@ -19,6 +19,10 @@ export type DocumentDetail = {
   owner_id: string;
   created_at: string;
   updated_at: string;
+  revision: number;
+  /** Base64-encoded Yjs state for live co-editing. */
+  ydocState: string;
+  owner: { id: string; name: string; email: string };
 };
 
 export function listDocuments() {
