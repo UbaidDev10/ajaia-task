@@ -4,8 +4,9 @@
 
 | Item | Where |
 | --- | --- |
-| Live product | To be added after deployment |
-| Walkthrough video | See [walkthrough-url.txt](walkthrough-url.txt) |
+| Live product | https://ajaia-task-orcin.vercel.app/ |
+| API | https://server-production-99e6c331.up.railway.app/api |
+| Walkthrough video | https://www.loom.com/share/120f377ae74441c583299beda4f0f403 |
 
 ## Test accounts
 
@@ -32,21 +33,22 @@
 
 | Requirement | Status |
 | --- | --- |
-| Document create / rename / edit / save / reopen | Working (autosave) |
+| Document create / rename / edit / save / reopen | Working (live Yjs sync) |
 | Rich text formatting | Working (TipTap: headings, bold/italic/underline, lists) |
 | File upload | Working (`.txt` / `.md`, 2 MB max) |
 | Markdown export | Working (`Export .md` on the document page) |
 | Sharing (owner, grant access, owned vs shared) | Working (`viewer` / `editor`) |
+| Live presence (who is viewing) | Working (avatar badges) |
 | Persistence | Working (SQLite) |
 | Setup instructions | Included in `README.md` |
-| Live deployment | Pending (env example ready; URL TBD) |
-| Automated tests | Working (`npm test` — access, import, export) |
+| Live deployment | Working (Vercel client + Railway API) |
+| Automated tests | Working (`npm test` — access, import, export, sync/presence) |
 | Architecture + AI notes | Included |
+| Walkthrough video | Included in `walkthrough-url.txt` |
 
 ## What is incomplete
 
-- Live deployment URL and screenshots in `docs/previews/`
-- Walkthrough video URL in `walkthrough-url.txt`
+- Screenshots in `docs/previews/` (optional polish)
 
 ## Suggested reviewer path
 
