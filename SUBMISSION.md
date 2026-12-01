@@ -1,59 +1,65 @@
-# Submission contents
+# Ajaia Task — Submission
 
-## Links
+Lightweight collaborative document editor (React + TypeScript / Express + SQLite).
 
-| Item | Where |
+## Live links
+
+| Item | URL |
 | --- | --- |
-| Live product | https://ajaia-task-orcin.vercel.app/ |
-| API | https://server-production-99e6c331.up.railway.app/api |
-| Walkthrough video | https://www.loom.com/share/120f377ae74441c583299beda4f0f403 |
+| Live product (Vercel) | https://ajaia-task-orcin.vercel.app/ |
+| API health (Railway) | https://server-production-99e6c331.up.railway.app/api |
+| Walkthrough (Loom) | https://www.loom.com/share/120f377ae74441c583299beda4f0f403 |
 
-## Test accounts
+Repo layout: `client/` (Vite SPA), `server/` (Express API).
+
+## Demo accounts
 
 | Name | Email | Password |
 | --- | --- | --- |
-| Maya Chen | `maya@example.com` | `workspace24` |
-| Jordan Lee | `jordan@example.com` | `workspace24` |
-| Sam Okonkwo | `sam@example.com` | `workspace24` |
+| Maya Chen | maya@example.com | workspace24 |
+| Jordan Lee | jordan@example.com | workspace24 |
+| Sam Okonkwo | sam@example.com | workspace24 |
 
-## What is in this folder
+## What works
 
-| File or folder | What it is |
-| --- | --- |
-| `README.md` | Overview, setup, limits, what works / cut / next |
-| `architecture-overview.md` | Architecture and prioritization note |
-| `ai-native-notes.md` | AI usage and verification note |
-| `SUBMISSION.md` | This file |
-| `walkthrough-url.txt` | Walkthrough video URL |
-| `docs/previews/` | Screenshots and demo assets (add when recording) |
-| `client/` | React + TypeScript SPA (Vite) |
-| `server/` | Node.js + Express + TypeScript API + Vitest |
+- Auth with seeded users (HTTP-only JWT cookie)
+- Create / rename / delete / open documents
+- TipTap rich text + **live Yjs sync** (~1s HTTP polling); concurrent edits merge
+- Presence avatars for who else has a document open
+- Import `.txt` / `.md` (max 2 MB); export Markdown
+- Share by email (`viewer` / `editor`); dashboard: My documents vs Shared with me
+- Viewers read-only (still receive live updates); only owners manage shares / delete
+- Empty / loading / error states with retry
+- Tests: `npm test` (access, import, export, sync/presence)
+- Deployed: Vercel (client) + Railway (API + SQLite volume)
 
-## Status of each requirement
+## Local setup
 
-| Requirement | Status |
-| --- | --- |
-| Document create / rename / edit / save / reopen | Working (live Yjs sync) |
-| Rich text formatting | Working (TipTap: headings, bold/italic/underline, lists) |
-| File upload | Working (`.txt` / `.md`, 2 MB max) |
-| Markdown export | Working (`Export .md` on the document page) |
-| Sharing (owner, grant access, owned vs shared) | Working (`viewer` / `editor`) |
-| Live presence (who is viewing) | Working (avatar badges) |
-| Persistence | Working (SQLite) |
-| Setup instructions | Included in `README.md` |
-| Live deployment | Working (Vercel client + Railway API) |
-| Automated tests | Working (`npm test` — access, import, export, sync/presence) |
-| Architecture + AI notes | Included |
-| Walkthrough video | Included in `walkthrough-url.txt` |
+```bash
+npm install
+npm run db:setup
+npm run dev:server   # :4000
+npm run dev:client   # :5173
+```
 
-## What is incomplete
+Requires Node.js 22+.
 
-- Screenshots in `docs/previews/` (optional polish)
+## Architecture (short)
 
-## Suggested reviewer path
+- Client: Vite + React Router + TipTap Collaboration bound to Yjs
+- Server: Express routes → services → SQLite (`node:sqlite`)
+- Access: owner / editor / viewer enforced on the server (missing access → 404)
+- Collab: `POST /api/documents/:id/sync` merges Yjs updates + presence heartbeats
+- Docs: `README.md`, `architecture-overview.md`, `ai-native-notes.md`
 
-1. `npm install && npm run db:setup`
-2. `npm run dev:server` and `npm run dev:client`
-3. Sign in as Maya → edit Welcome doc → Share with `jordan@example.com`
-4. Sign in as Jordan → open from **Shared with me** → confirm role behavior
-5. `npm test` for automated coverage
+## Reviewer path
+
+1. Open live app (or run locally as above)
+2. Sign in as Maya → edit Welcome → Share with jordan@example.com as editor
+3. Sign in as Jordan → open from Shared with me → edit side by side (presence badges)
+4. Sign in as Sam after sharing as viewer → confirm read-only + live updates
+5. `npm test`
+
+## Out of scope
+
+Live cursors, signup, public links, folders/search, images/tables, PDF/docx, version history UI.

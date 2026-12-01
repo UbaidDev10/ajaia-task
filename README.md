@@ -4,6 +4,14 @@ A lightweight collaborative document editor for the Ajaia AI-Native Full Stack a
 
 **Stack:** React + TypeScript (Vite) client · Node.js + Express + TypeScript API · SQLite
 
+## Live links
+
+| Item | URL |
+| --- | --- |
+| App | https://ajaia-task-orcin.vercel.app/ |
+| API | https://server-production-99e6c331.up.railway.app/api |
+| Walkthrough | https://www.loom.com/share/120f377ae74441c583299beda4f0f403 |
+
 ## What works
 
 - Sign in with seeded demo accounts (HTTP-only JWT cookie)
@@ -19,10 +27,10 @@ A lightweight collaborative document editor for the Ajaia AI-Native Full Stack a
 
 ## What was cut / next
 
-| Out of scope for this submission | Next when ready |
+| Out of scope for this submission | Notes |
 | --- | --- |
-| Live cursors / selection awareness | Fill live URL + screenshots in `SUBMISSION.md` |
-| Signup, public links, folders, search | Walkthrough video in `walkthrough-url.txt` |
+| Live cursors / selection awareness | Live app + walkthrough linked above |
+| Signup, public links, folders, search | See `SUBMISSION.md` |
 | Images / tables / PDF / `.docx` import / version history | — |
 
 ## Layout
