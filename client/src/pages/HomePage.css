@@ -108,6 +108,13 @@
   max-width: 34rem;
 }
 
+.home-actions {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: stretch;
+  min-width: min(100%, 12.5rem);
+}
+
 .home-create {
   border: 0;
   border-radius: var(--radius-md);
@@ -123,9 +130,30 @@
   filter: brightness(1.04);
 }
 
-.home-create:disabled {
+.home-create:disabled,
+.home-upload:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+.upload-control {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.home-upload {
+  width: 100%;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  padding: 0.72rem 1rem;
+}
+
+.upload-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.35;
 }
 
 .home-error {
@@ -325,7 +353,8 @@
     display: none;
   }
 
-  .home-create {
+  .home-actions {
     width: 100%;
+    min-width: 0;
   }
 }

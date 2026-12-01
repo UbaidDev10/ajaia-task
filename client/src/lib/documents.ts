@@ -59,6 +59,37 @@ export function deleteDocument(id: string) {
   return apiFetch<null>(`/api/documents/${id}`, { method: "DELETE" });
 }
 
+export const IMPORT_EXTENSIONS = [".txt", ".md"] as const;
+export const IMPORT_MAX_BYTES = 2 * 1024 * 1024;
+
+export function importDocument(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return apiFetch<{ document: DocumentDetail }>("/api/documents/import", {
+    method: "POST",
+    body: form,
+  });
+}
+
+export function getImportExtension(fileName: string): string {
+  const dot = fileName.lastIndexOf(".");
+  return dot === -1 ? "" : fileName.slice(dot).toLowerCase();
+}
+
+export function validateImportFile(file: File): string | null {
+  const extension = getImportExtension(file.name);
+  if (!(IMPORT_EXTENSIONS as readonly string[]).includes(extension)) {
+    return `Unsupported file type. Allowed: ${IMPORT_EXTENSIONS.join(", ")}.`;
+  }
+  if (file.size <= 0) {
+    return "The selected file is empty.";
+  }
+  if (file.size > IMPORT_MAX_BYTES) {
+    return "File is too large. Maximum size is 2 MB.";
+  }
+  return null;
+}
+
 export function formatUpdatedAt(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";

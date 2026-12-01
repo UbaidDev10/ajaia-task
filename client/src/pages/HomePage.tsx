@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DocumentRow } from "../components/DocumentRow";
+import { UploadButton } from "../components/UploadButton";
 import { ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import {
@@ -8,6 +9,7 @@ import {
   deleteDocument,
   listDocuments,
   renameDocument,
+  type DocumentDetail,
   type DocumentListItem,
 } from "../lib/documents";
 import "./HomePage.css";
@@ -115,6 +117,10 @@ export function HomePage() {
     }
   }
 
+  function handleImported(document: DocumentDetail) {
+    navigate(`/docs/${document.id}`);
+  }
+
   return (
     <div className="home">
       <header className="home-topbar">
@@ -142,17 +148,25 @@ export function HomePage() {
           <p className="eyebrow">Workspace</p>
           <h1>Hello, {firstName}</h1>
           <p className="lede">
-            Open a document to keep writing, or start a fresh draft.
+            Open a document to keep writing, start a fresh draft, or upload a
+            text file.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn-primary home-create"
-          disabled={busy || loading}
-          onClick={handleCreate}
-        >
-          New document
-        </button>
+        <div className="home-actions">
+          <button
+            type="button"
+            className="btn-primary home-create"
+            disabled={busy || loading}
+            onClick={handleCreate}
+          >
+            New document
+          </button>
+          <UploadButton
+            disabled={busy || loading}
+            onImported={handleImported}
+            onError={(message) => setError(message || null)}
+          />
+        </div>
       </section>
 
       {error ? <p className="home-error">{error}</p> : null}
