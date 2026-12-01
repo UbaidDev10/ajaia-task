@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+client/dist/
+server/dist/
+
+# Local data / env
+data/
+*.db
+*.db-*
+.env
+.env.local
+server/.env
+
+# Logs / OS / IDE
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Coverage
+coverage/
+
+# Vite cache
+client/.vite/
