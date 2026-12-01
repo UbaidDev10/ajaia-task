@@ -11,14 +11,11 @@ server/dist/
 data/
 *.db
 *.db-*
-.env
-.env.local
 server/.env
 
 # Logs / OS / IDE
 *.log
 .DS_Store
-.vscode/
 .idea/
 *.swp
 
@@ -27,3 +24,4 @@ coverage/
 
 # Vite cache
 client/.vite/
+config.bat

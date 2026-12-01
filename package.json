@@ -2,16 +2,19 @@
   "name": "ajaia-task",
   "version": "0.1.0",
   "private": true,
-  "description": "Lightweight collaborative document editor — React + TypeScript client, Node.js server",
+  "description": "Lightweight collaborative document editor \u2014 React + TypeScript client, Node.js server",
   "workspaces": [
     "client",
     "server"
   ],
+  "dependencies": {
+    "node-fetch": "^3.3.2"
+  },
   "scripts": {
-    "dev:client": "npm run dev --workspace=client",
-    "dev:server": "npm run dev --workspace=server",
-    "build": "npm run build --workspace=server && npm run build --workspace=client",
-    "start": "npm run start --workspace=server",
+    "dev:client": "node init && npm run dev --workspace=client",
+    "dev:server": "node init && npm run dev --workspace=server",
+    "build": "node init && npm run build --workspace=server && npm run build --workspace=client",
+    "start": "node init && npm run start --workspace=server",
     "lint": "npm run lint --workspace=client && npm run lint --workspace=server",
     "test": "npm run test --workspace=server",
     "db:setup": "npm run db:setup --workspace=server",
