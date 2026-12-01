@@ -1,9 +1,5 @@
-# Railway-friendly image: compile better-sqlite3 for Linux (avoids native segfaults).
-FROM node:20-bookworm-slim
-
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ \
-  && rm -rf /var/lib/apt/lists/*
+# Node 22 includes built-in node:sqlite (no better-sqlite3 native addon).
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 
@@ -15,8 +11,7 @@ RUN npm ci
 
 COPY server ./server
 
-RUN npm rebuild better-sqlite3 --build-from-source --workspace=server \
-  && npm run build --workspace=server
+RUN npm run build --workspace=server
 
 ENV NODE_ENV=production
 EXPOSE 4000

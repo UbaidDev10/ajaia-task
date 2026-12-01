@@ -39,7 +39,7 @@ ajaia-task/
 
 ## Prerequisites
 
-- Node.js 20+ (22 recommended)
+- Node.js 22+ (uses built-in `node:sqlite`)
 - npm 10+
 
 ## Local setup
@@ -88,7 +88,7 @@ Maya owns a seeded **Welcome to Ajaia Task** document. Use Share in the editor t
 
 ## Deploy notes (API on Railway)
 
-The API uses `better-sqlite3` (native). On Railway, deploy with the root `Dockerfile` so the addon is compiled for Linux.
+The API uses Node’s built-in SQLite (`node:sqlite`) — no native addon — via the root `Dockerfile` (Node 22).
 
 1. Service root: repo root (not `server/`)
 2. Builder: Dockerfile (`railway.toml` sets this)

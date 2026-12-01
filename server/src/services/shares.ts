@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { SqliteDatabase } from "../db/database.js";
 import type { ShareRole } from "../db/schema.js";
 import { AppError } from "../middleware/errors.js";
 import { requireOwner } from "./access.js";
@@ -35,7 +35,7 @@ function normalizeEmail(raw: unknown): string {
   return raw.trim().toLowerCase();
 }
 
-function findUserByEmail(db: Database.Database, email: string) {
+function findUserByEmail(db: SqliteDatabase, email: string) {
   return db
     .prepare(
       `SELECT id, email, name FROM users WHERE email = ? COLLATE NOCASE`,
@@ -52,7 +52,7 @@ function toEntry(row: ShareJoinRow): ShareEntry {
 }
 
 function getShareRow(
-  db: Database.Database,
+  db: SqliteDatabase,
   documentId: string,
   userId: string,
 ): ShareJoinRow | undefined {
@@ -67,7 +67,7 @@ function getShareRow(
 }
 
 export function listShares(
-  db: Database.Database,
+  db: SqliteDatabase,
   ownerId: string,
   documentId: string,
 ): ShareEntry[] {
@@ -87,7 +87,7 @@ export function listShares(
 }
 
 export function addShare(
-  db: Database.Database,
+  db: SqliteDatabase,
   ownerId: string,
   documentId: string,
   input: { email: unknown; role: unknown },
@@ -135,7 +135,7 @@ export function addShare(
 }
 
 export function updateShareRole(
-  db: Database.Database,
+  db: SqliteDatabase,
   ownerId: string,
   documentId: string,
   targetUserId: string,
@@ -164,7 +164,7 @@ export function updateShareRole(
 }
 
 export function removeShare(
-  db: Database.Database,
+  db: SqliteDatabase,
   ownerId: string,
   documentId: string,
   targetUserId: string,

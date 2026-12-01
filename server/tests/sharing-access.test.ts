@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type Database from "better-sqlite3";
+import type { SqliteDatabase } from "../src/db/database.js";
 import {
   createDocument,
   deleteDocument,
@@ -22,7 +22,7 @@ import {
   SAM,
 } from "./helpers.js";
 
-let db: Database.Database;
+let db: SqliteDatabase;
 
 beforeEach(() => {
   db = createTestDb();

@@ -1,19 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import Database from "better-sqlite3";
 import { env } from "../config/env.js";
+import { openDatabase, type SqliteDatabase } from "./database.js";
 
-let db: Database.Database | null = null;
+let db: SqliteDatabase | null = null;
 
-export function getDb(): Database.Database {
+export function getDb(): SqliteDatabase {
   if (db) return db;
 
   const resolved = path.resolve(env.databasePath);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
 
-  db = new Database(resolved);
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
+  db = openDatabase(resolved);
   return db;
 }
 

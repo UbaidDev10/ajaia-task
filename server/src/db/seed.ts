@@ -1,5 +1,5 @@
-import type Database from "better-sqlite3";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, WELCOME_DOC_ID } from "./demo-accounts.js";
+import type { SqliteDatabase } from "./database.js";
 import { hashPassword } from "./passwords.js";
 
 const WELCOME_CONTENT = JSON.stringify({
@@ -56,7 +56,7 @@ const WELCOME_CONTENT = JSON.stringify({
   ],
 });
 
-export function seed(db: Database.Database): void {
+export function seed(db: SqliteDatabase): void {
   const now = new Date().toISOString();
   const passwordHash = hashPassword(DEMO_PASSWORD);
 
@@ -77,7 +77,8 @@ export function seed(db: Database.Database): void {
       updated_at = excluded.updated_at
   `);
 
-  const tx = db.transaction(() => {
+  db.exec("BEGIN");
+  try {
     for (const account of DEMO_ACCOUNTS) {
       insertUser.run({
         id: account.id,
@@ -96,7 +97,10 @@ export function seed(db: Database.Database): void {
       created_at: now,
       updated_at: now,
     });
-  });
 
-  tx();
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
 }

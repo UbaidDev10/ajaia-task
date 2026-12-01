@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { SqliteDatabase } from "../db/database.js";
 import { verifyPassword } from "../db/passwords.js";
 import type { UserRow } from "../db/schema.js";
 import { AppError } from "../middleware/errors.js";
@@ -9,7 +9,7 @@ function toSessionUser(row: UserRow): SessionUser {
 }
 
 export function findUserByEmail(
-  db: Database.Database,
+  db: SqliteDatabase,
   email: string,
 ): UserRow | undefined {
   return db
@@ -21,7 +21,7 @@ export function findUserByEmail(
 }
 
 export function authenticateUser(
-  db: Database.Database,
+  db: SqliteDatabase,
   email: string,
   password: string,
 ): SessionUser {

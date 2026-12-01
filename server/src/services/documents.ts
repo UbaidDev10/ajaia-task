@@ -1,5 +1,5 @@
-import type Database from "better-sqlite3";
 import { createId } from "../db/ids.js";
+import type { SqliteDatabase } from "../db/database.js";
 import { EMPTY_DOC_CONTENT, type DocumentRow } from "../db/schema.js";
 import { normalizeDocumentContent } from "../lib/document-content.js";
 import {
@@ -61,7 +61,7 @@ function parseContent(content: string): unknown {
 }
 
 function getOwner(
-  db: Database.Database,
+  db: SqliteDatabase,
   ownerId: string,
 ): { id: string; name: string; email: string } {
   const owner = db
@@ -75,7 +75,7 @@ function getOwner(
 }
 
 function toListItem(
-  db: Database.Database,
+  db: SqliteDatabase,
   row: DocumentRow,
   role: DocumentAccessRole,
 ): DocumentListItem {
@@ -90,7 +90,7 @@ function toListItem(
 }
 
 export function listDocuments(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
 ): { owned: DocumentListItem[]; shared: DocumentListItem[] } {
   const ownedRows = db
@@ -119,7 +119,7 @@ export function listDocuments(
 }
 
 export function createDocument(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   titleRaw?: unknown,
 ): DocumentDetail {
@@ -148,7 +148,7 @@ export function createDocument(
 }
 
 export function createDocumentFromImport(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   input: { title: string; contentJson: string },
 ): DocumentDetail {
@@ -173,7 +173,7 @@ export function createDocumentFromImport(
 }
 
 export function getDocument(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   documentId: string,
 ): DocumentDetail {
@@ -190,7 +190,7 @@ export function getDocument(
 }
 
 export function renameDocument(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   documentId: string,
   titleRaw: unknown,
@@ -199,7 +199,7 @@ export function renameDocument(
 }
 
 export function updateDocument(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   documentId: string,
   patch: { title?: unknown; content?: unknown },
@@ -236,7 +236,7 @@ export function updateDocument(
 }
 
 export function deleteDocument(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   documentId: string,
 ): void {
@@ -245,7 +245,7 @@ export function deleteDocument(
 }
 
 export function exportDocumentMarkdown(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   documentId: string,
 ): { filename: string; markdown: string } {

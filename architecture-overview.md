@@ -13,7 +13,7 @@
 | --- | --- |
 | Client | Vite + React + TypeScript, TipTap editor, React Router |
 | Server | Node.js + Express + TypeScript |
-| Data | SQLite (`better-sqlite3`), local file under `server/data/` |
+| Data | SQLite (`node:sqlite`), local file under `server/data/` |
 | Auth | Seeded users + HTTP-only JWT session cookie (`jose`) |
 | Import | Multer upload + `marked` for Markdown → TipTap JSON |
 

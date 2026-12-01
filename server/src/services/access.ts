@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { SqliteDatabase } from "../db/database.js";
 import type { DocumentRow, ShareRole } from "../db/schema.js";
 import { AppError } from "../middleware/errors.js";
 
@@ -10,7 +10,7 @@ export type DocumentAccess = {
 };
 
 export function getDocumentRow(
-  db: Database.Database,
+  db: SqliteDatabase,
   documentId: string,
 ): DocumentRow | undefined {
   return db
@@ -23,7 +23,7 @@ export function getDocumentRow(
 
 /** Returns access for the user, or throws a generic not-found error. */
 export function requireDocumentAccess(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   documentId: string,
 ): DocumentAccess {
@@ -51,7 +51,7 @@ export function requireDocumentAccess(
 }
 
 export function requireOwner(
-  db: Database.Database,
+  db: SqliteDatabase,
   userId: string,
   documentId: string,
 ): DocumentRow {

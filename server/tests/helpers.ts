@@ -1,5 +1,5 @@
-import Database from "better-sqlite3";
 import { expect } from "vitest";
+import { openDatabase, type SqliteDatabase } from "../src/db/database.js";
 import { migrate } from "../src/db/migrate.js";
 import { hashPassword } from "../src/db/passwords.js";
 import { EMPTY_DOC_CONTENT } from "../src/db/schema.js";
@@ -15,9 +15,8 @@ const USERS = [
   { id: SAM, email: "sam@example.com", name: "Sam Okonkwo" },
 ] as const;
 
-export function createTestDb(): Database.Database {
-  const db = new Database(":memory:");
-  db.pragma("foreign_keys = ON");
+export function createTestDb(): SqliteDatabase {
+  const db = openDatabase(":memory:");
   migrate(db);
 
   const passwordHash = hashPassword("workspace24");
