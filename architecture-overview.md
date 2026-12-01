@@ -13,9 +13,9 @@
 | --- | --- |
 | Client | Vite + React + TypeScript |
 | Server | Node.js + Express + TypeScript |
-| Data | SQLite |
+| Data | SQLite (`better-sqlite3`), local file under `server/data/` |
 | Editor | Rich-text library chosen during the editing step |
-| Auth | Seeded users + session-based login |
+| Auth | Seeded users + session-based login (API next) |
 
 ## Code shape
 

@@ -1,8 +1,12 @@
 import cors from "cors";
 import express from "express";
 import { env } from "./config/env.js";
+import { getDb, migrate } from "./db/index.js";
 
 const app = express();
+
+// Ensure schema exists when the API starts (seed separately via npm run db:setup).
+migrate(getDb());
 
 app.use(
   cors({
@@ -16,7 +20,7 @@ app.get("/api", (_req, res) => {
   res.json({
     name: "ajaia-task",
     layer: "server",
-    status: "structure-ready",
+    status: "ok",
   });
 });
 

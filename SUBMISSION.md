@@ -32,7 +32,7 @@ To be added with seeded demo users.
 | Rich text formatting | Planned |
 | File upload | Planned |
 | Sharing (owner, grant access, owned vs shared) | Planned |
-| Persistence | Planned |
+| Persistence | SQLite schema and seed in place; app features still planned |
 | Setup instructions | Included |
 | Live deployment | Planned |
 | Automated tests | Planned |
