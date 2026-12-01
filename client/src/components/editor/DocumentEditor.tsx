@@ -4,7 +4,11 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../lib/api";
-import { saveDocument, type DocumentDetail } from "../../lib/documents";
+import {
+  downloadDocumentMarkdown,
+  saveDocument,
+  type DocumentDetail,
+} from "../../lib/documents";
 import { ShareDialog } from "../ShareDialog";
 import { EditorToolbar } from "./EditorToolbar";
 import "./DocumentEditor.css";
@@ -25,6 +29,8 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const titleRef = useRef(document.title);
   const contentRef = useRef<JSONContent>(
@@ -154,6 +160,23 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
           ? "Not saved"
           : "Saved";
 
+  async function handleExport() {
+    setExporting(true);
+    setExportError(null);
+    try {
+      if (!readOnly && (saveState === "unsaved" || saveState === "saving")) {
+        await persist();
+      }
+      await downloadDocumentMarkdown(document.id, titleRef.current);
+    } catch (err) {
+      setExportError(
+        err instanceof ApiError ? err.message : "Could not export Markdown.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <div className="document-editor">
       <div className="editor-meta">
@@ -165,6 +188,14 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
               : "View only"}
         </p>
         <div className="editor-meta-actions">
+          <button
+            type="button"
+            className="btn-secondary share-open"
+            disabled={exporting}
+            onClick={() => void handleExport()}
+          >
+            {exporting ? "Exporting…" : "Export .md"}
+          </button>
           {isOwner ? (
             <button
               type="button"
@@ -225,6 +256,7 @@ export function DocumentEditor({ document, onDocumentChange }: Props) {
       )}
 
       {saveError ? <p className="editor-error">{saveError}</p> : null}
+      {exportError ? <p className="editor-error">{exportError}</p> : null}
 
       {readOnly ? (
         <p className="viewer-banner">

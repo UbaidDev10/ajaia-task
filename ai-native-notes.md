@@ -34,7 +34,8 @@ npm run build
 
 1. Sign in as Maya → create / edit / autosave → refresh still shows content
 2. Upload a `.txt` and a `.md` file; reject an oversized or unsupported type
-3. Share with Jordan as viewer → Jordan sees **Shared with me**, read-only editor
-4. Change Jordan to editor → Jordan can edit; still cannot open Share or delete
-5. Revoke access → document disappears from Jordan’s list and opens as unavailable
-6. Narrow viewport: dashboard actions, doc rows, toolbar, and share dialog remain usable
+3. Export a document with **Export .md** and confirm headings/lists survive
+4. Share with Jordan as viewer → Jordan sees **Shared with me**, read-only editor
+5. Change Jordan to editor → Jordan can edit; still cannot open Share or delete
+6. Revoke access → document disappears from Jordan’s list and opens as unavailable
+7. Narrow viewport: dashboard actions, doc rows, toolbar, and share dialog remain usable

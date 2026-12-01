@@ -12,6 +12,7 @@ import {
   createDocument,
   createDocumentFromImport,
   deleteDocument,
+  exportDocumentMarkdown,
   getDocument,
   listDocuments,
   updateDocument,
@@ -92,6 +93,24 @@ documentsRouter.post("/import", (req, res, next) => {
 });
 
 documentsRouter.use("/:id/shares", sharesRouter);
+
+documentsRouter.get("/:id/export.md", (req, res, next) => {
+  try {
+    const exported = exportDocumentMarkdown(
+      getDb(),
+      req.user!.id,
+      req.params.id,
+    );
+    res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${exported.filename}"`,
+    );
+    res.send(exported.markdown);
+  } catch (err) {
+    next(err);
+  }
+});
 
 documentsRouter.get("/:id", (req, res, next) => {
   try {

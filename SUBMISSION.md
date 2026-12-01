@@ -35,18 +35,18 @@
 | Document create / rename / edit / save / reopen | Working (autosave) |
 | Rich text formatting | Working (TipTap: headings, bold/italic/underline, lists) |
 | File upload | Working (`.txt` / `.md`, 2 MB max) |
+| Markdown export | Working (`Export .md` on the document page) |
 | Sharing (owner, grant access, owned vs shared) | Working (`viewer` / `editor`) |
 | Persistence | Working (SQLite) |
 | Setup instructions | Included in `README.md` |
 | Live deployment | Pending (env example ready; URL TBD) |
-| Automated tests | Working (`npm test` — access + import) |
+| Automated tests | Working (`npm test` — access, import, export) |
 | Architecture + AI notes | Included |
 
 ## What is incomplete
 
 - Live deployment URL and screenshots in `docs/previews/`
 - Walkthrough video URL in `walkthrough-url.txt`
-- Stretch features (realtime collab, signup, public links, export/history) intentionally out of core scope
 
 ## Suggested reviewer path
 

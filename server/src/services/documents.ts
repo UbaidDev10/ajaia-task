@@ -2,6 +2,10 @@ import type Database from "better-sqlite3";
 import { createId } from "../db/ids.js";
 import { EMPTY_DOC_CONTENT, type DocumentRow } from "../db/schema.js";
 import { normalizeDocumentContent } from "../lib/document-content.js";
+import {
+  markdownFilename,
+  tipTapToMarkdown,
+} from "../lib/export-markdown.js";
 import { AppError } from "../middleware/errors.js";
 import {
   requireDocumentAccess,
@@ -238,4 +242,18 @@ export function deleteDocument(
 ): void {
   requireOwner(db, userId, documentId);
   db.prepare(`DELETE FROM documents WHERE id = ?`).run(documentId);
+}
+
+export function exportDocumentMarkdown(
+  db: Database.Database,
+  userId: string,
+  documentId: string,
+): { filename: string; markdown: string } {
+  const doc = getDocument(db, userId, documentId);
+  const body = tipTapToMarkdown(doc.content);
+  const markdown = `# ${doc.title}\n\n${body}`.replace(/\n{3,}/g, "\n\n");
+  return {
+    filename: markdownFilename(doc.title),
+    markdown,
+  };
 }

@@ -13,15 +13,16 @@ A lightweight collaborative document editor for the Ajaia AI-Native Full Stack a
 - Share by email with `viewer` or `editor` roles; dashboard splits **My documents** / **Shared with me**
 - Viewers are read-only; editors can edit but cannot manage shares or delete
 - Empty, loading, and error states with retry
-- Automated server tests for sharing access and file import (`npm test`)
+- Export any accessible document as Markdown (`.md` download)
+- Automated server tests for sharing access, import, and export (`npm test`)
 
 ## What was cut / next
 
-| Cut from core (timebox) | Next when ready |
+| Out of scope for this submission | Next when ready |
 | --- | --- |
-| Realtime CRDT / live cursors | Deploy client + API (see C15 notes in plan) |
-| Signup, public links, folders, search | Optional stretch: export, version history, or presence |
-| Images / tables / PDF / `.docx` import | Fill live URL + screenshots in `SUBMISSION.md` |
+| Realtime CRDT / live cursors | Deploy client + API |
+| Signup, public links, folders, search | Fill live URL + screenshots in `SUBMISSION.md` |
+| Images / tables / PDF / `.docx` import | Walkthrough video in `walkthrough-url.txt` |
 
 ## Layout
 

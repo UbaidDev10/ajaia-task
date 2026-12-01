@@ -1,4 +1,4 @@
-import { apiFetch } from "./api";
+import { ApiError, apiFetch } from "./api";
 
 export type DocumentRole = "owner" | "editor" | "viewer";
 
@@ -57,6 +57,56 @@ export function saveDocument(
 
 export function deleteDocument(id: string) {
   return apiFetch<null>(`/api/documents/${id}`, { method: "DELETE" });
+}
+
+function filenameFromDisposition(header: string | null, fallback: string) {
+  if (!header) return fallback;
+  const utfMatch = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (utfMatch?.[1]) {
+    try {
+      return decodeURIComponent(utfMatch[1]);
+    } catch {
+      /* fall through */
+    }
+  }
+  const plainMatch = /filename="?([^";]+)"?/i.exec(header);
+  return plainMatch?.[1]?.trim() || fallback;
+}
+
+/** Downloads the Markdown export for a document the current user can access. */
+export async function downloadDocumentMarkdown(id: string, title: string) {
+  const res = await fetch(`/api/documents/${id}/export.md`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    let code = "REQUEST_FAILED";
+    let message = `Export failed (${res.status})`;
+    try {
+      const body = (await res.json()) as {
+        error?: { message?: string; code?: string };
+      };
+      code = body.error?.code ?? code;
+      message = body.error?.message ?? message;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new ApiError(res.status, code, message);
+  }
+
+  const blob = await res.blob();
+  const filename = filenameFromDisposition(
+    res.headers.get("Content-Disposition"),
+    `${title.trim() || "document"}.md`,
+  );
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
 }
 
 export const IMPORT_EXTENSIONS = [".txt", ".md"] as const;

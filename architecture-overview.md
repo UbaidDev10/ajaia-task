@@ -36,9 +36,9 @@ Browser (React) ── /api ──▶ Express routes ──▶ services ──�
 | Surface | Responsibility |
 | --- | --- |
 | Auth routes | Login / logout / me; cookie session middleware |
-| Documents routes | List, create, get, patch (title/content), delete, import |
+| Documents routes | List, create, get, patch (title/content), delete, import, Markdown export |
 | Shares routes | Nested under `/api/documents/:id/shares` |
-| Client pages | Login, dashboard, document editor + share dialog |
+| Client pages | Login, dashboard, document editor, share dialog, Markdown download |
 
 ## Persistence and deploy notes
 
