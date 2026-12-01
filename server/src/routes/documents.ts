@@ -16,6 +16,7 @@ import {
   listDocuments,
   updateDocument,
 } from "../services/documents.js";
+import { sharesRouter } from "./shares.js";
 
 export const documentsRouter = Router();
 
@@ -89,6 +90,8 @@ documentsRouter.post("/import", (req, res, next) => {
     })();
   });
 });
+
+documentsRouter.use("/:id/shares", sharesRouter);
 
 documentsRouter.get("/:id", (req, res, next) => {
   try {
