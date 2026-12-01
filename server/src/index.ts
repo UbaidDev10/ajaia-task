@@ -1,11 +1,14 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { env } from "./config/env.js";
 import { getDb, migrate } from "./db/index.js";
+import { errorHandler } from "./middleware/errors.js";
+import { attachUser } from "./middleware/session.js";
+import { authRouter } from "./routes/auth.js";
 
 const app = express();
 
-// Ensure schema exists when the API starts (seed separately via npm run db:setup).
 migrate(getDb());
 
 app.use(
@@ -14,7 +17,9 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
+app.use(cookieParser());
+app.use(attachUser);
 
 app.get("/api", (_req, res) => {
   res.json({
@@ -23,6 +28,10 @@ app.get("/api", (_req, res) => {
     status: "ok",
   });
 });
+
+app.use("/api/auth", authRouter);
+
+app.use(errorHandler);
 
 app.listen(env.port, () => {
   console.log(`server listening on http://localhost:${env.port}`);

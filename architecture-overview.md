@@ -15,7 +15,7 @@
 | Server | Node.js + Express + TypeScript |
 | Data | SQLite (`better-sqlite3`), local file under `server/data/` |
 | Editor | Rich-text library chosen during the editing step |
-| Auth | Seeded users + session-based login (API next) |
+| Auth | Seeded users + HTTP-only JWT session cookie |
 
 ## Code shape
 
