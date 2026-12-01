@@ -15,7 +15,7 @@ export function getDocumentRow(
 ): DocumentRow | undefined {
   return db
     .prepare(
-      `SELECT id, owner_id, title, content, created_at, updated_at
+      `SELECT id, owner_id, title, content, ydoc_state, revision, created_at, updated_at
        FROM documents WHERE id = ?`,
     )
     .get(documentId) as DocumentRow | undefined;

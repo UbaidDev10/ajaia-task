@@ -69,11 +69,13 @@ export function seed(db: SqliteDatabase): void {
   `);
 
   const insertDoc = db.prepare(`
-    INSERT INTO documents (id, owner_id, title, content, created_at, updated_at)
-    VALUES (@id, @owner_id, @title, @content, @created_at, @updated_at)
+    INSERT INTO documents (id, owner_id, title, content, ydoc_state, revision, created_at, updated_at)
+    VALUES (@id, @owner_id, @title, @content, NULL, 0, @created_at, @updated_at)
     ON CONFLICT(id) DO UPDATE SET
       title = excluded.title,
       content = excluded.content,
+      ydoc_state = NULL,
+      revision = revision + 1,
       updated_at = excluded.updated_at
   `);
 

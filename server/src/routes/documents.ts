@@ -8,6 +8,7 @@ import {
 } from "../lib/import-file.js";
 import { AppError } from "../middleware/errors.js";
 import { requireUser } from "../middleware/session.js";
+import { base64ToBytes } from "../lib/base64.js";
 import {
   createDocument,
   createDocumentFromImport,
@@ -17,6 +18,7 @@ import {
   listDocuments,
   updateDocument,
 } from "../services/documents.js";
+import { syncDocument } from "../services/sync.js";
 import { sharesRouter } from "./shares.js";
 
 export const documentsRouter = Router();
@@ -93,6 +95,51 @@ documentsRouter.post("/import", (req, res, next) => {
 });
 
 documentsRouter.use("/:id/shares", sharesRouter);
+
+documentsRouter.post("/:id/sync", (req, res, next) => {
+  try {
+    const stateVectorRaw = req.body?.stateVector;
+    if (typeof stateVectorRaw !== "string" || !stateVectorRaw) {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        "stateVector is required.",
+      );
+    }
+
+    let stateVector: Uint8Array;
+    let update: Uint8Array | undefined;
+    try {
+      stateVector = base64ToBytes(stateVectorRaw);
+      if (typeof req.body?.update === "string" && req.body.update.length > 0) {
+        update = base64ToBytes(req.body.update);
+      }
+    } catch {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        "Sync payload was not valid base64.",
+      );
+    }
+
+    const title =
+      typeof req.body?.title === "string" ? req.body.title : undefined;
+    const revision =
+      typeof req.body?.revision === "number" ? req.body.revision : undefined;
+
+    const result = syncDocument(getDb(), req.user!.id, req.params.id, {
+      update,
+      stateVector,
+      title,
+      revision,
+      presence: Boolean(req.body?.presence),
+      leave: Boolean(req.body?.leave),
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
 
 documentsRouter.get("/:id/export.md", (req, res, next) => {
   try {

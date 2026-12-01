@@ -12,6 +12,7 @@ import {
   requireOwner,
   type DocumentAccessRole,
 } from "./access.js";
+import { openDocumentForEditing, type EditorOpenPayload } from "./sync.js";
 
 const TITLE_MAX = 200;
 
@@ -24,15 +25,7 @@ export type DocumentListItem = {
   owner: { id: string; name: string; email: string };
 };
 
-export type DocumentDetail = {
-  id: string;
-  title: string;
-  content: unknown;
-  role: DocumentAccessRole;
-  owner_id: string;
-  created_at: string;
-  updated_at: string;
-};
+export type DocumentDetail = EditorOpenPayload;
 
 function normalizeTitle(raw: unknown): string {
   if (typeof raw !== "string") {
@@ -50,14 +43,6 @@ function normalizeTitle(raw: unknown): string {
     );
   }
   return title;
-}
-
-function parseContent(content: string): unknown {
-  try {
-    return JSON.parse(content) as unknown;
-  } catch {
-    return { type: "doc", content: [{ type: "paragraph" }] };
-  }
 }
 
 function getOwner(
@@ -95,7 +80,7 @@ export function listDocuments(
 ): { owned: DocumentListItem[]; shared: DocumentListItem[] } {
   const ownedRows = db
     .prepare(
-      `SELECT id, owner_id, title, content, created_at, updated_at
+      `SELECT id, owner_id, title, content, ydoc_state, revision, created_at, updated_at
        FROM documents
        WHERE owner_id = ?
        ORDER BY updated_at DESC`,
@@ -104,7 +89,8 @@ export function listDocuments(
 
   const sharedRows = db
     .prepare(
-      `SELECT d.id, d.owner_id, d.title, d.content, d.created_at, d.updated_at, s.role
+      `SELECT d.id, d.owner_id, d.title, d.content, d.ydoc_state, d.revision,
+              d.created_at, d.updated_at, s.role
        FROM documents d
        INNER JOIN document_shares s ON s.document_id = d.id
        WHERE s.user_id = ?
@@ -132,19 +118,11 @@ export function createDocument(
   const id = createId("doc");
 
   db.prepare(
-    `INSERT INTO documents (id, owner_id, title, content, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO documents (id, owner_id, title, content, ydoc_state, revision, created_at, updated_at)
+     VALUES (?, ?, ?, ?, NULL, 0, ?, ?)`,
   ).run(id, userId, title, EMPTY_DOC_CONTENT, now, now);
 
-  return {
-    id,
-    title,
-    content: parseContent(EMPTY_DOC_CONTENT),
-    role: "owner",
-    owner_id: userId,
-    created_at: now,
-    updated_at: now,
-  };
+  return getDocument(db, userId, id);
 }
 
 export function createDocumentFromImport(
@@ -157,19 +135,11 @@ export function createDocumentFromImport(
   const id = createId("doc");
 
   db.prepare(
-    `INSERT INTO documents (id, owner_id, title, content, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO documents (id, owner_id, title, content, ydoc_state, revision, created_at, updated_at)
+     VALUES (?, ?, ?, ?, NULL, 0, ?, ?)`,
   ).run(id, userId, title, input.contentJson, now, now);
 
-  return {
-    id,
-    title,
-    content: parseContent(input.contentJson),
-    role: "owner",
-    owner_id: userId,
-    created_at: now,
-    updated_at: now,
-  };
+  return getDocument(db, userId, id);
 }
 
 export function getDocument(
@@ -177,16 +147,7 @@ export function getDocument(
   userId: string,
   documentId: string,
 ): DocumentDetail {
-  const { document, role } = requireDocumentAccess(db, userId, documentId);
-  return {
-    id: document.id,
-    title: document.title,
-    content: parseContent(document.content),
-    role,
-    owner_id: document.owner_id,
-    created_at: document.created_at,
-    updated_at: document.updated_at,
-  };
+  return openDocumentForEditing(db, userId, documentId);
 }
 
 export function renameDocument(
@@ -228,9 +189,20 @@ export function updateDocument(
     ? normalizeDocumentContent(patch.content)
     : access.document.content;
 
-  db.prepare(
-    `UPDATE documents SET title = ?, content = ?, updated_at = ? WHERE id = ?`,
-  ).run(nextTitle, nextContent, now, documentId);
+  // Content edits outside live sync clear Yjs state so the next open rebuilds it.
+  if (hasContent) {
+    db.prepare(
+      `UPDATE documents
+       SET title = ?, content = ?, ydoc_state = NULL, revision = revision + 1, updated_at = ?
+       WHERE id = ?`,
+    ).run(nextTitle, nextContent, now, documentId);
+  } else {
+    db.prepare(
+      `UPDATE documents
+       SET title = ?, revision = revision + 1, updated_at = ?
+       WHERE id = ?`,
+    ).run(nextTitle, now, documentId);
+  }
 
   return getDocument(db, userId, documentId);
 }
