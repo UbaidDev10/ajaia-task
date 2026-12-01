@@ -42,6 +42,7 @@ export function EditorToolbar({ editor }: Props) {
         aria-pressed={state.italic}
         aria-label="Italic"
         title="Italic"
+        style={{ fontStyle: "italic" }}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >

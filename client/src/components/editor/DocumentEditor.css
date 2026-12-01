@@ -94,6 +94,8 @@
   line-height: 1.7;
   color: var(--ink);
   overflow-wrap: anywhere;
+  /* Allow italic/bold synthesis if a face is still loading. */
+  font-synthesis: style weight;
 }
 
 .doc-content:focus {
@@ -138,6 +140,20 @@
   margin: 0;
 }
 
+.doc-content em,
+.doc-content i {
+  font-style: italic;
+}
+
+.doc-content strong,
+.doc-content b {
+  font-weight: 700;
+}
+
 .doc-content u {
   text-decoration: underline;
+}
+
+.doc-content a {
+  color: var(--violet-strong);
 }
