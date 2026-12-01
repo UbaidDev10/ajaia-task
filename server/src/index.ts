@@ -6,6 +6,7 @@ import { getDb, migrate } from "./db/index.js";
 import { errorHandler } from "./middleware/errors.js";
 import { attachUser } from "./middleware/session.js";
 import { authRouter } from "./routes/auth.js";
+import { documentsRouter } from "./routes/documents.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.get("/api", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/documents", documentsRouter);
 
 app.use(errorHandler);
 
