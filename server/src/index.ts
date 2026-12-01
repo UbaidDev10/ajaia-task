@@ -2,7 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { env } from "./config/env.js";
-import { getDb, migrate } from "./db/index.js";
+import { closeDb, getDb, migrate } from "./db/index.js";
 import { errorHandler } from "./middleware/errors.js";
 import { attachUser } from "./middleware/session.js";
 import { authRouter } from "./routes/auth.js";
@@ -35,6 +35,22 @@ app.use("/api/documents", documentsRouter);
 
 app.use(errorHandler);
 
-app.listen(env.port, () => {
+const server = app.listen(env.port, () => {
   console.log(`server listening on http://localhost:${env.port}`);
 });
+
+function shutdown(signal: string) {
+  console.log(`\n${signal} received, shutting down…`);
+  server.close(() => {
+    closeDb();
+    process.exit(0);
+  });
+  // Avoid hanging forever if connections stick around.
+  setTimeout(() => {
+    closeDb();
+    process.exit(0);
+  }, 1500).unref();
+}
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));

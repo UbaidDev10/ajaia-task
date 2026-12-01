@@ -6,7 +6,7 @@ import {
   deleteDocument,
   getDocument,
   listDocuments,
-  renameDocument,
+  updateDocument,
 } from "../services/documents.js";
 
 export const documentsRouter = Router();
@@ -42,12 +42,10 @@ documentsRouter.get("/:id", (req, res, next) => {
 
 documentsRouter.patch("/:id", (req, res, next) => {
   try {
-    const doc = renameDocument(
-      getDb(),
-      req.user!.id,
-      req.params.id,
-      req.body?.title,
-    );
+    const doc = updateDocument(getDb(), req.user!.id, req.params.id, {
+      title: req.body?.title,
+      content: req.body?.content,
+    });
     res.json({ document: doc });
   } catch (err) {
     next(err);

@@ -45,6 +45,16 @@ export function renameDocument(id: string, title: string) {
   });
 }
 
+export function saveDocument(
+  id: string,
+  patch: { title?: string; content?: unknown },
+) {
+  return apiFetch<{ document: DocumentDetail }>(`/api/documents/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+}
+
 export function deleteDocument(id: string) {
   return apiFetch<null>(`/api/documents/${id}`, { method: "DELETE" });
 }

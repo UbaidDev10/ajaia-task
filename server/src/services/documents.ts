@@ -1,6 +1,7 @@
 import type Database from "better-sqlite3";
 import { createId } from "../db/ids.js";
 import { EMPTY_DOC_CONTENT, type DocumentRow } from "../db/schema.js";
+import { normalizeDocumentContent } from "../lib/document-content.js";
 import { AppError } from "../middleware/errors.js";
 import {
   requireDocumentAccess,
@@ -165,17 +166,42 @@ export function renameDocument(
   documentId: string,
   titleRaw: unknown,
 ): DocumentDetail {
-  const access = requireDocumentAccess(db, userId, documentId);
-  if (access.role === "viewer") {
-    throw new AppError(403, "FORBIDDEN", "Viewers cannot rename documents.");
+  return updateDocument(db, userId, documentId, { title: titleRaw });
+}
+
+export function updateDocument(
+  db: Database.Database,
+  userId: string,
+  documentId: string,
+  patch: { title?: unknown; content?: unknown },
+): DocumentDetail {
+  const hasTitle = patch.title !== undefined;
+  const hasContent = patch.content !== undefined;
+
+  if (!hasTitle && !hasContent) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "Provide a title and/or content to update.",
+    );
   }
 
-  const title = normalizeTitle(titleRaw);
+  const access = requireDocumentAccess(db, userId, documentId);
+  if (access.role === "viewer") {
+    throw new AppError(403, "FORBIDDEN", "Viewers cannot edit documents.");
+  }
+
   const now = new Date().toISOString();
+  const nextTitle = hasTitle
+    ? normalizeTitle(patch.title)
+    : access.document.title;
+  const nextContent = hasContent
+    ? normalizeDocumentContent(patch.content)
+    : access.document.content;
 
   db.prepare(
-    `UPDATE documents SET title = ?, updated_at = ? WHERE id = ?`,
-  ).run(title, now, documentId);
+    `UPDATE documents SET title = ?, content = ?, updated_at = ? WHERE id = ?`,
+  ).run(nextTitle, nextContent, now, documentId);
 
   return getDocument(db, userId, documentId);
 }

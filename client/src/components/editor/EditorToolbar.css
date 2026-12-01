@@ -1,0 +1,45 @@
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.9);
+}
+
+.editor-toolbar button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.42rem 0.55rem;
+  line-height: 1;
+}
+
+.editor-toolbar button:hover:not(:disabled) {
+  background: var(--violet-soft);
+  color: var(--violet-strong);
+}
+
+.editor-toolbar button.is-active {
+  background: var(--violet-soft);
+  color: var(--violet-strong);
+}
+
+.editor-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 1.2rem;
+  margin: 0 0.2rem;
+  background: var(--line);
+}

@@ -1,5 +1,5 @@
 .doc-page {
-  max-width: 48rem;
+  max-width: 52rem;
   margin: 0 auto;
   padding: clamp(1.25rem, 3vw, 2rem) 1.25rem 3.5rem;
 }
@@ -9,33 +9,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.35rem;
 }
 
 .doc-page .brand-mark {
   text-decoration: none;
   font-weight: 700;
   color: var(--violet-strong);
-}
-
-.doc-sheet {
-  border: 1px solid var(--line);
-  border-radius: calc(var(--radius-lg) + 2px);
-  background: rgb(255 255 255 / 0.88);
-  box-shadow: var(--shadow-soft);
-  padding: clamp(1.5rem, 4vw, 2.25rem);
-}
-
-.doc-sheet h1 {
-  margin: 0 0 0.85rem;
-  font-size: clamp(1.8rem, 4vw, 2.4rem);
-  letter-spacing: -0.035em;
-}
-
-.doc-sheet-note {
-  margin: 0;
-  color: var(--ink-soft);
-  line-height: 1.6;
 }
 
 .doc-missing {

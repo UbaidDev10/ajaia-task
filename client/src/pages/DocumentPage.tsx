@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { DocumentEditor } from "../components/editor/DocumentEditor";
 import { ApiError } from "../lib/api";
 import { getDocument, type DocumentDetail } from "../lib/documents";
 import "./DocumentPage.css";
@@ -68,16 +69,7 @@ export function DocumentPage() {
       ) : null}
 
       {!loading && doc ? (
-        <article className="doc-sheet">
-          <p className="eyebrow">
-            {doc.role === "owner" ? "Owned by you" : `Role: ${doc.role}`}
-          </p>
-          <h1>{doc.title}</h1>
-          <p className="doc-sheet-note">
-            This document opened successfully. The rich-text editor will plug in
-            here next.
-          </p>
-        </article>
+        <DocumentEditor document={doc} onDocumentChange={setDoc} />
       ) : null}
     </div>
   );
